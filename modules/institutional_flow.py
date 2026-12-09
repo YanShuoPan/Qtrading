@@ -126,9 +126,35 @@ def parse_tpex_insti(payload: dict, trade_date: date) -> dict:
         return {}
     for t in payload.get("tables", []):
         fields, data = t.get("fields"), t.get("data")
-        if fields and data:
-            return _rows_to_flow(fields, data, ("代號", "證券代號"))
+        if not fields or not data:
+            continue
+        if len(fields) == len(TPEX_FLAT_FIELDS) and [str(f).strip() for f in fields] == TPEX_FLAT_FIELDS:
+            return _tpex_flat_to_flow(data)
+        return _rows_to_flow(fields, data, ("代號", "證券代號"))
     return {}
+
+
+# TPEx 新版網站的欄名不帶類別（類別寫在另一列表頭），只能依位置：
+# 外資不含自營商(2-4)、外資自營商(5-7)、外資及陸資合計(8-10)、投信(11-13)、
+# 自營商自行買賣(14-16)、自營商避險(17-19)、自營商合計(20-22)、三大法人合計(23)
+TPEX_FLAT_FIELDS = ["代號", "名稱"] + ["買進股數", "賣出股數", "買賣超股數"] * 7 + ["三大法人買賣超股數合計"]
+_TPEX_POS = {"foreign": 10, "trust": 13, "dealer": 22, "total": 23}
+
+
+def _tpex_flat_to_flow(data: list) -> dict:
+    """依位置解析 TPEx 表格，並以「外資＋投信＋自營商＝合計」檢查欄位順序沒有變"""
+    out, ok = {}, 0
+    for r in data:
+        if len(r) < len(TPEX_FLAT_FIELDS) or not str(r[0]).strip():
+            continue
+        vals = [_num(r[_TPEX_POS[k]]) for k in FIELDS]
+        if abs(vals[0] + vals[1] + vals[2] - vals[3]) <= 1000:
+            ok += 1
+        out[str(r[0]).strip()] = vals
+    if out and ok < len(out) * 0.95:
+        logger.warning(f"⚠️ TPEx 欄位順序可能改變（{ok}/{len(out)} 檔加總相符），不採用")
+        return {}
+    return out
 
 
 def _get_json(url: str, params: dict):
