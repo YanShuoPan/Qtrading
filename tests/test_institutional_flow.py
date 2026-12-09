@@ -99,3 +99,24 @@ def test_export_skips_when_no_data(tmp_path, monkeypatch):
     monkeypatch.setattr(inf, "_get_json", lambda url, params: {"stat": "no"})
     assert export_institutional(TRADE_DATE, str(tmp_path)) == 0
     assert not (tmp_path / "institutional").exists()
+
+
+def _tpex_flat_payload(total="572,000"):
+    row = ["8299", "群聯",
+           "1,000,000", "400,000", "600,000",
+           "10,000", "0", "10,000",
+           "1,010,000", "400,000", "610,000",
+           "20,000", "60,000", "-40,000",
+           "5,000", "0", "5,000",
+           "0", "3,000", "-3,000",
+           "5,000", "3,000", "2,000",
+           total]
+    return {"stat": "ok", "date": "20261208", "tables": [{"fields": inf.TPEX_FLAT_FIELDS, "data": [row]}]}
+
+
+def test_parse_tpex_flat_fields_by_position():
+    assert parse_tpex_insti(_tpex_flat_payload(), TRADE_DATE) == {"8299": [610_000, -40_000, 2_000, 572_000]}
+
+
+def test_parse_tpex_flat_rejects_when_sums_do_not_match():
+    assert parse_tpex_insti(_tpex_flat_payload(total="9,999,999"), TRADE_DATE) == {}
