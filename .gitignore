@@ -13,6 +13,7 @@ data/*
 !data/theme_keywords.yaml
 !data/stock_tag_map.csv
 !data/tag_master.csv
+!data/tags_v2/
 *.db
 *.sqlite
 *.sqlite3
