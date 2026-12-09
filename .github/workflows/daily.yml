@@ -459,6 +459,12 @@ jobs:
                   f.write('false')
           ARCHIVAL_EOF
 
+          # 全市場法人買賣超只保留最近 60 個交易日（institutional/<日期>.json）
+          if [ -d "institutional" ]; then
+            ls institutional/20*.json 2>/dev/null | sort | head -n -60 | xargs -r git rm -q --ignore-unmatch
+            git add -A institutional
+          fi
+
           # 重新生成主頁 index.html
           rm -f index.html
           python generate_index_standalone.py || {
