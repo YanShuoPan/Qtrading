@@ -1,0 +1,49 @@
+name: institutional-backfill
+
+# 手動執行：回補最近 N 個交易日的全市場三大法人買賣超到 gh-pages/institutional/。
+# 平常由 daily.yml（main.py 步驟 6.76）每天寫一份，這個只在第一次啟用或漏抓時用。
+on:
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "回補幾個交易日"
+        required: false
+        default: "30"
+
+# 跟 daily.yml、tide_alert.yml 共用，避免同時推 gh-pages
+concurrency:
+  group: gh-pages-deploy
+  cancel-in-progress: false
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python deps
+        run: |
+          python -m pip install -U pip
+          pip install -r requirements.txt
+
+      - name: Fetch institutional flows
+        env:
+          DAYS: ${{ github.event.inputs.days }}
+        run: |
+          python -m modules.institutional_flow --days "${DAYS:-30}" --output out
+          ls out/institutional | wc -l | xargs -I{} echo "產生 {} 天"
+
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./out
+          publish_branch: gh-pages
+          keep_files: true

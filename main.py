@@ -502,6 +502,14 @@ def main():
         except Exception as e:
             logger.warning(f"⚠️ 圖表資料產生失敗（不影響主流程）: {e}")
 
+        # ===== 步驟 6.76: 全市場三大法人買賣超（供族群資金流分析）=====
+        logger.info("\n📌 步驟 6.76: 匯出全市場三大法人買賣超")
+        try:
+            from modules.institutional_flow import export_institutional
+            export_institutional(latest_closed_trading_day(now_tpe), output_dir="docs")
+        except Exception as e:
+            logger.warning(f"⚠️ 法人買賣超匯出失敗（不影響主流程）: {e}")
+
         # ===== 步驟 7: 發送 LINE 訊息 =====
         logger.info("\n📌 步驟 7: 發送 LINE 訊息")
 
