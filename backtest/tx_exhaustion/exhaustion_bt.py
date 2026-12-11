@@ -170,10 +170,14 @@ def backtest(b, use_bb=False):
                 # 確認：收在前一根低點下（放空）/ 高點上（做多），而且量縮；下一根開盤進場
                 if setup['side'] == -1 and r['close'] < pr['low'] and vol_fade and i + 1 < len(d):
                     nx = d.iloc[i + 1]
+                    if nx['open'] <= (r['bb_mid'] if use_bb else r['vwap']):
+                        setup = None; continue  # 已經回到目標，沒有空間
                     pos = dict(side=-1, entry=nx['open'], stop=setup['ext'] + P['stop_atr'] * r['atr'], i=i + 1, t=nx['ts'])
                     n_tr += 1; setup = None
                 elif setup['side'] == 1 and r['close'] > pr['high'] and vol_fade and i + 1 < len(d):
                     nx = d.iloc[i + 1]
+                    if nx['open'] >= (r['bb_mid'] if use_bb else r['vwap']):
+                        setup = None; continue
                     pos = dict(side=1, entry=nx['open'], stop=setup['ext'] - P['stop_atr'] * r['atr'], i=i + 1, t=nx['ts'])
                     n_tr += 1; setup = None
             # 進場那根就開始管理；同一根同時碰停損和目標時先算停損（保守）
@@ -210,6 +214,17 @@ def synthetic(days=30, seed=0):
                              low=min(o, px) - abs(rng.normal(0, 6)), close=px, volume=rng.integers(500, 3000), sid=day, month='X'))
     return pd.DataFrame(rows).set_index('ts')
 
+def diagnostics(b):
+    band_up = b['high'] > b['vwap'] + P['band_k'] * b['vw_sd']; band_dn = b['low'] < b['vwap'] - P['band_k'] * b['vw_sd']
+    rsi_x = (b['rsi'] > P['rsi_hi']) | (b['rsi'] < P['rsi_lo'])
+    spike = b['volume'] > P['vol_spike'] * b['vol_ma']
+    in_rng = (b['close'] >= b['prev_lo']) & (b['close'] <= b['prev_hi'])
+    regime = (b['adx'] < P['adx_max']) | in_rng
+    ext = (band_up & (b['rsi'] > P['rsi_hi'])) | (band_dn & (b['rsi'] < P['rsi_lo']))
+    return (f'各條件成立的 5 分 K 根數（共 {len(b)}）: 超出 VWAP±2σ {int((band_up|band_dn).sum())}、RSI 極端 {int(rsi_x.sum())}、'
+            f'量放大 {int(spike.sum())}、盤整濾網通過 {int(regime.sum())}、帶外且 RSI 極端 {int(ext.sum())}、'
+            f'再加量放大 {int((ext & spike).sum())}、再加盤整濾網 {int((ext & spike & regime).sum())}')
+
 SENS = [
     ('基準 VWAP±2σ', {}, False),
     ('基準 布林20/2', {}, True),
@@ -218,6 +233,7 @@ SENS = [
     ('不看盤整濾網', dict(adx_max=999), False),
     ('停損 1 ATR', dict(stop_atr=1.0), False),
     ('只扣稅費不算滑價', dict(slip_ticks=0), False),
+    ('寬鬆版 RSI70/30+不看量+不看濾網', dict(rsi_hi=70, rsi_lo=30, vol_spike=0.0, adx_max=999), False),
 ]
 
 if __name__ == '__main__':
@@ -241,6 +257,7 @@ if __name__ == '__main__':
              f'資料: {b.sid.nunique()} 個時段, {b.index.min()} ~ {b.index.max()}, {len(b)} 根 5 分 K; '
              f'趨勢日 {int((dt=="trend").sum())} / 盤整日 {int((dt=="range").sum())}',
              f'近月月份: {", ".join(sorted(b["month"].astype(str).unique()))}',
+             diagnostics(b),
              f'成本假設: 每邊手續費 NT${P["commission"]}、期交稅 {P["tax_rate"]:.5%}、滑價 {P["slip_ticks"]} 跳；1 點 NT${P["point_value"]}', '']
     base = dict(P)
     for name, over, use_bb in SENS:
@@ -253,6 +270,8 @@ if __name__ == '__main__':
             for t, g in tr.groupby('day_type'):
                 lines.append('  - ' + summarize(g, t))
             lines.append('  - 出場原因: ' + ', '.join(f'{k} {v}' for k, v in tr['reason'].value_counts().items()))
+            print(f'--- {name} 交易明細 ---')
+            print(tr[['entry_time','exit_time','side','entry','exit','reason','gross_pts','net_pts','day_type']].round(1).to_string(index=False))
             if name.startswith('基準'):
                 tr.to_csv(os.path.join(a.out, f'trades_{a.session}_{"bb" if use_bb else "vwap"}.csv'), index=False)
     P.clear(); P.update(base)
