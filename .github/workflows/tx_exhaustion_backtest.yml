@@ -1,0 +1,53 @@
+name: tx-exhaustion-backtest
+
+# 台指期 5 分 K 竭盡（力竭反轉）策略回測：只做研究，不下單、不連券商。
+# 下載期交所「前 30 個交易日期貨每筆成交資料」，組成大台(TX)近月連續 5 分 K，跑 backtest/tx_exhaustion。
+# 結果（摘要、交易明細、5 分 K）放在這次 run 的 artifact，不動 gh-pages。
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/tx-exhaustion-backtest]
+    paths:
+      - "backtest/tx_exhaustion/**"
+      - ".github/workflows/tx_exhaustion_backtest.yml"
+
+concurrency:
+  group: tx-exhaustion-backtest
+  cancel-in-progress: true
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install "pandas>=2.0" numpy requests
+
+      - name: Download TAIFEX tick files
+        run: python backtest/tx_exhaustion/fetch_taifex_ticks.py taifex_ticks
+
+      - name: Backtest day session
+        run: python backtest/tx_exhaustion/exhaustion_bt.py taifex_ticks --session day --out out
+
+      - name: Backtest night session
+        continue-on-error: true
+        run: python backtest/tx_exhaustion/exhaustion_bt.py taifex_ticks --session night --out out
+
+      - name: Job summary
+        if: always()
+        run: cat out/summary_*.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tx-exhaustion-backtest
+          path: out/
+          retention-days: 30
