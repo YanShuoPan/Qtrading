@@ -1,0 +1,65 @@
+name: intraday-quotes
+
+# 盤中行情快照：抓 data/tags_v2 題材成分股＋大盤的盤中價，寫到 gh-pages/intraday/latest.json，
+# 給「盤中題材檢驗」排程比對盤前題材是續強還是轉弱。
+#
+# 觸發來源：Google Cloud Scheduler 每個交易日台北 12:50 打 workflow_dispatch
+# （設定方式見 scripts/cloud_scheduler_setup.md 的 qtrading-intraday）。
+#
+# 刻意不加 schedule 備援：GitHub 的 cron 實測延遲 4.5~12 小時（見 cloud_scheduler_setup.md），
+# 盤中快照晚幾小時才跑就沒有意義，還會在收盤後蓋掉中午的資料。
+# 休市日行情日期不是今天，程式不會輸出檔案，下面的部署步驟就會跳過。
+on:
+  workflow_dispatch:
+    inputs:
+      allow_stale:
+        description: "行情日期不是今天也照樣部署（手動測試用）"
+        type: boolean
+        required: false
+        default: false
+
+# 跟 daily.yml、tide_alert.yml、institutional_backfill.yml 共用，避免同時推 gh-pages
+concurrency:
+  group: gh-pages-deploy
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write  # 推送到 gh-pages 分支
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install pandas yfinance requests python-dotenv
+
+      - name: Fetch intraday quotes
+        run: python -m modules.intraday_quotes --output out ${{ inputs.allow_stale && '--allow-stale' || '' }}
+
+      - name: Summary
+        if: hashFiles('out/intraday/latest.json') != ''
+        run: |
+          python - <<'EOF'
+          import json
+          d = json.load(open("out/intraday/latest.json", encoding="utf-8"))
+          print(f"trade_date={d['trade_date']}  generated_at={d['generated_at']}  sources={d['sources']}  missing={len(d['missing'])}")
+          for t in d["themes"][:5]:
+              print(f"  {t['theme_name']}: {t['avg_change_pct']}%  ({t['up']}漲/{t['down']}跌)")
+          EOF
+
+      # 只更新 gh-pages 的 intraday/latest.json，其他檔案保留
+      - name: Deploy intraday/ to GitHub Pages
+        if: hashFiles('out/intraday/latest.json') != ''
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./out
+          publish_branch: gh-pages
+          keep_files: true
