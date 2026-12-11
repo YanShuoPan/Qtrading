@@ -49,7 +49,7 @@ GITHUB_PAT=github_pat_你的token
 bash scripts/github_dispatch.sh --check     # 只讀取，不會觸發任何 run
 ```
 
-回 `✅ HTTP 200` 並列出兩個 workflow 就是通的。
+回 `✅ HTTP 200` 並列出所有 workflow 就是通的。
 401 = token 無效／過期，403 = 權限不足，404 = repo 存取範圍沒包含本 repo 或 Actions 權限沒勾。
 
 寫入權限只能靠實際觸發驗證（**會真的跑一次完整流程、會推播 LINE**）：
@@ -69,7 +69,7 @@ bash scripts/github_dispatch.sh tide_alert.yml
    gcloud services enable cloudscheduler.googleapis.com
    ```
 3. 需要綁定帳單帳戶，但**每個帳單帳戶每月前 3 個 job 免費**，第 4 個起 US$0.10/job/月。
-   本專案只用 2 個 job → 實際費用 **$0**。
+   本專案用 3 個 job（daily-picks、tide-alert、intraday）→ 實際費用 **$0**。
 
 ---
 
@@ -114,6 +114,21 @@ gcloud scheduler jobs create http qtrading-tide-alert \
   --max-retry-attempts=3
 ```
 
+盤中行情快照（intraday.yml，給盤中題材檢驗用）也是一條，排在台北 12:50：
+
+```bash
+gcloud scheduler jobs create http qtrading-intraday \
+  --location=asia-east1 \
+  --schedule="50 12 * * 1-5" \
+  --time-zone="Asia/Taipei" \
+  --uri="https://api.github.com/repos/YanShuoPan/Qtrading/actions/workflows/intraday.yml/dispatches" \
+  --http-method=POST \
+  --headers="Accept=application/vnd.github+json,Authorization=Bearer github_pat_xxx,X-GitHub-Api-Version=2022-11-28,Content-Type=application/json" \
+  --message-body='{"ref":"main"}' \
+  --attempt-deadline=30s \
+  --max-retry-attempts=3
+```
+
 ### 方法 C：Console（沒裝 gcloud 時）
 
 Cloud Scheduler → 建立工作：
@@ -124,7 +139,7 @@ Cloud Scheduler → 建立工作：
 
 ---
 
-## 四、為什麼是 14:30 / 15:00
+## 四、為什麼是 14:30 / 15:00（以及 12:50）
 
 台股 13:30 收盤，證交所與 Yahoo 約 **14:00 之後**才有完整收盤資料
 （主流程每天都要靠 TWSE/TPEx 官方 API 補 500~750 支 yfinance 漏抓的股票）。
@@ -133,6 +148,11 @@ Cloud Scheduler → 建立工作：
 Cloud Scheduler 原生支援 `--time-zone`，直接寫台北時間即可，不必換算 UTC。
 
 ---
+
+intraday 是例外：它要的就是**盤中**價（台股 13:30 收盤），所以排 12:50，
+跑完約 1~2 分鐘就會在 gh-pages 的 `intraday/latest.json` 看到結果。
+休市日它抓到的行情日期不是今天，不會部署；它也**沒有** `schedule` 備援，
+因為晚幾小時才跑的盤中快照沒有用。
 
 ## 五、驗證
 
@@ -160,8 +180,8 @@ gcloud logging read 'resource.type="cloud_scheduler_job"' --limit=10 --freshness
   更新 token：`gcloud scheduler jobs update http qtrading-daily-picks --location=asia-east1 --update-headers="Authorization=Bearer <新token>"`
 - **PAT 是明文存在 job 設定裡**：任何有該 GCP 專案存取權的人都看得到。
   若需要更嚴謹，可改成 Cloud Scheduler → Pub/Sub → Cloud Function，token 放 Secret Manager。
-- **重複執行保護**：兩個 workflow 都有 `guard` job，
+- **重複執行保護**：daily-picks 和 tide-alert 都有 `guard` job，
   只要今天（台北）已經有成功的 run，延遲送達的 `schedule` 事件就會跳過，不會重複推播 LINE。
   手動或 Cloud Scheduler 的 `workflow_dispatch` 不受此限制，一律執行。
-- **要完全停用 GitHub 自己的 cron**：把兩個 workflow 的 `schedule:` 整段註解掉即可
+- **要完全停用 GitHub 自己的 cron**：把 daily.yml、tide_alert.yml 的 `schedule:` 整段註解掉即可
   （不建議，留著當備援比較保險）。

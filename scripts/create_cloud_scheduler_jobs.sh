@@ -79,6 +79,8 @@ create_or_update_job() {
 # 台股 13:30 收盤，證交所／Yahoo 約 14:00 後才有完整收盤資料，所以排 14:00 之後
 create_or_update_job qtrading-daily-picks daily.yml      "30 14 * * 1-5"
 create_or_update_job qtrading-tide-alert  tide_alert.yml "0 15 * * 1-5"
+# 盤中行情快照（給盤中題材檢驗用）：要的是盤中價，所以排在 13:30 收盤前
+create_or_update_job qtrading-intraday    intraday.yml   "50 12 * * 1-5"
 
 echo
 echo "✅ 完成。立刻測試一次："
