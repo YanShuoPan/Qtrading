@@ -8,10 +8,11 @@ cooling,散熱/液冷,AI硬體,AI 伺服器散熱與液冷,active,2026-12-10
 power_bbu,電源/BBU,AI硬體,AI 伺服器電源與備援電池模組,active,2026-12-10
 memory,記憶體,半導體,DRAM/NAND 原廠、控制 IC、模組與封測,active,2026-12-10
 asic,ASIC/矽智財,半導體,AI 客製化晶片設計服務與 IP,active,2026-12-10
-pcb_ccl,AI PCB/CCL,AI硬體,高階 CCL、玻纖布/銅箔與高層數 PCB,active,2026-12-10
+pcb_ccl,AI PCB/CCL,AI硬體,高階 CCL、玻纖布/銅箔與高層數 PCB,active,2026-12-12
 leo,低軌衛星,通訊,低軌衛星 PCB、射頻元件與地面設備,active,2026-12-10
-robot,機器人,自動化,工業/人形機器人零組件、整機與視覺,active,2026-12-10
+robot,機器人,自動化,工業/人形機器人零組件、整機與視覺,active,2026-12-12
 grid,重電/電網,能源,變壓器、GIS、配電盤與電網建設,active,2026-12-10
 drone,無人機/軍工,國防,無人機、航太與國艦國造,active,2026-12-10
-cyber,資安,軟體,資安服務、認證軟體與代理,active,2026-12-10
+cyber,資安,軟體,資安服務、認證軟體與代理,active,2026-12-12
 fab_facility,半導體廠務/設備,半導體,晶圓廠建廠工程與前段設備協力,active,2026-12-10
+passive,被動元件/MLCC,AI硬體,MLCC、電阻、電感等被動元件原廠、材料與代理（AI 伺服器用量與漲價）,active,2026-12-12

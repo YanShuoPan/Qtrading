@@ -104,6 +104,10 @@ pcb_ccl,4958,臻鼎-KY,PCB/耗材,https://money.udn.com/money/amp/story/5607/983
 pcb_ccl,2313,華通,PCB/耗材,https://money.udn.com/money/amp/story/5607/9834900,2026-12-10,claude,
 pcb_ccl,8039,台虹,PTFE,https://money.udn.com/money/amp/story/5607/9834900,2026-12-10,claude,
 pcb_ccl,6269,台郡,PTFE,https://money.udn.com/money/amp/story/5607/9834900,2026-12-10,claude,
+pcb_ccl,1802,台玻,材料,https://money.udn.com/money/amp/story/5607/9912724,2026-12-12,claude,玻纖布；工商12/3 亦點名
+pcb_ccl,5475,德宏,材料,https://money.udn.com/money/amp/story/5607/9912724,2026-12-12,claude,電子級玻纖布；工商12/3 亦點名
+pcb_ccl,5340,建榮,材料,https://money.udn.com/money/amp/story/5607/9912724,2026-12-12,claude,專營玻纖布；TVBS 玻纖布概念股亦列
+pcb_ccl,1303,南亞,CCL/材料,https://newtalk.tw/news/view/2026-12-01/1074697,2026-12-12,claude,CCL與玻纖布垂直整合；方格子12/11 亦列 AI 伺服器供應鏈
 leo,2313,華通,PCB,https://www.businessweekly.com.tw/business/blog/3021459,2026-12-10,claude,
 leo,2367,燿華,PCB,https://www.businessweekly.com.tw/business/blog/3021459,2026-12-10,claude,
 leo,2355,敬鵬,PCB,https://www.businessweekly.com.tw/business/blog/3021459,2026-12-10,claude,
@@ -131,6 +135,7 @@ robot,4540,全球傳動,自動化,https://statementdog.com/news/17293,2026-12-10
 robot,3022,威強電,自動化,https://statementdog.com/news/17293,2026-12-10,claude,
 robot,3088,艾訊,自動化,https://statementdog.com/news/17293,2026-12-10,claude,
 robot,4571,鈞興-KY,自動化,https://statementdog.com/news/17293,2026-12-10,claude,
+robot,2464,盟立,零組件,https://money.udn.com/money/story/5607/9910334,2026-12-12,claude,供貨人形機器人諧波減速機與關節模組；工商12/3、新頭殼12/1 亦點名
 grid,1519,華城,重電,https://money.udn.com/money/story/5607/9902976,2026-12-10,claude,
 grid,1503,士電,重電,https://money.udn.com/money/story/5607/9902976,2026-12-10,claude,
 grid,1513,中興電,重電,https://money.udn.com/money/story/5607/9902976,2026-12-10,claude,
@@ -159,6 +164,11 @@ cyber,6112,邁達特,代理/整合,https://www.pocket.tw/school/articles/7924/,2
 cyber,6163,華電網,代理/整合,https://www.pocket.tw/school/articles/7924/,2026-12-10,claude,
 cyber,2468,華經,代理/整合,https://www.pocket.tw/school/articles/7924/,2026-12-10,claude,
 cyber,6214,精誠,代理/整合,https://www.pocket.tw/school/articles/7924/,2026-12-10,claude,
+cyber,3529,力旺,PQC/硬體安全,https://newtalk.tw/news/view/2026-12-04/1075378,2026-12-12,claude,PUF+後量子密碼IP（熵碼）；科技新報12/4 亦列
+cyber,3704,合勤控,資安設備,https://technews.tw/2026/12/04/pqc-quantum-defense-opportunities-to-trigger-hardware-replacement-wave-by-2027/,2026-12-12,claude,國防資安子公司發展PQC軍用設備；工商12/7 亦列
+cyber,6245,立端,資安設備,https://technews.tw/2026/12/04/pqc-quantum-defense-opportunities-to-trigger-hardware-replacement-wave-by-2027/,2026-12-12,claude,資安設備ODM；新頭殼12/4、方格子12/11 亦列
+cyber,6416,瑞祺電通,資安設備,https://technews.tw/2026/12/04/pqc-quantum-defense-opportunities-to-trigger-hardware-replacement-wave-by-2027/,2026-12-12,claude,資安設備ODM；方格子12/4 亦列
+cyber,2480,敦陽科,資安服務,https://www.businessweekly.com.tw/business/blog/3023737,2026-12-12,claude,網路安全、資安檢測與事件應變；新頭殼12/4 亦列
 fab_facility,2404,漢唐,廠務工程,https://money.udn.com/money/story/5607/9763808,2026-12-10,claude,
 fab_facility,6139,亞翔,廠務工程,https://money.udn.com/money/story/5607/9763808,2026-12-10,claude,
 fab_facility,6691,洋基工程,廠務工程,https://money.udn.com/money/story/5607/9763808,2026-12-10,claude,
@@ -171,3 +181,14 @@ fab_facility,3413,京鼎,設備協力,https://statementdog.com/industry_reports/
 fab_facility,8091,翔名,設備協力,https://statementdog.com/industry_reports/37,2026-12-10,claude,
 fab_facility,3178,公準,設備協力,https://statementdog.com/industry_reports/37,2026-12-10,claude,
 fab_facility,6532,瑞耘,設備協力,https://statementdog.com/industry_reports/37,2026-12-10,claude,
+passive,2327,國巨*,電容,https://www.bnext.com.tw/article/93356/passive-components-concept-stocks-taiwan-supply-chain-2026,2026-12-12,claude,數位時代12/4；工商12/3、新頭殼12/1 亦點名
+passive,2492,華新科,電容,https://www.bnext.com.tw/article/93356/passive-components-concept-stocks-taiwan-supply-chain-2026,2026-12-12,claude,MLCC；經濟日報12/3 點名受惠
+passive,3026,禾伸堂,電容,https://www.bnext.com.tw/article/93356/passive-components-concept-stocks-taiwan-supply-chain-2026,2026-12-12,claude,擴充高階MLCC；工商12/3、新頭殼12/1 亦點名
+passive,6173,信昌電,電容/材料,https://www.bnext.com.tw/article/93356/passive-components-concept-stocks-taiwan-supply-chain-2026,2026-12-12,claude,自製介電瓷粉的MLCC廠；工商12/3、新頭殼12/1 亦點名
+passive,2472,立隆電,電容,https://www.bnext.com.tw/article/93356/passive-components-concept-stocks-taiwan-supply-chain-2026,2026-12-12,claude,鋁質電解電容；工商12/3 亦點名
+passive,6449,鈺邦,電容,https://www.bnext.com.tw/article/93356/passive-components-concept-stocks-taiwan-supply-chain-2026,2026-12-12,claude,固態電容；工商12/3 亦點名
+passive,8042,金山電,電容,https://www.bnext.com.tw/article/93356/passive-components-concept-stocks-taiwan-supply-chain-2026,2026-12-12,claude,電解電容；工商12/3 亦點名
+passive,2375,凱美,電阻,https://www.bnext.com.tw/article/93356/passive-components-concept-stocks-taiwan-supply-chain-2026,2026-12-12,claude,旗下旺詮布局電阻；工商12/3 亦點名
+passive,3357,臺慶科,電感,https://www.bnext.com.tw/article/93356/passive-components-concept-stocks-taiwan-supply-chain-2026,2026-12-12,claude,美系雲端伺服器電感訂單；工商12/3 亦點名
+passive,3090,日電貿,通路,https://www.bnext.com.tw/article/93356/passive-components-concept-stocks-taiwan-supply-chain-2026,2026-12-12,claude,被動元件代理；工商12/3 亦點名
+passive,8043,蜜望實,通路,https://www.bnext.com.tw/article/93356/passive-components-concept-stocks-taiwan-supply-chain-2026,2026-12-12,claude,代理太陽誘電MLCC/電感；工商12/3 亦點名
