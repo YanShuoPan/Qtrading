@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026-12-21 台股推薦</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header .date {
+            font-size: 1.2em;
+            opacity: 0.95;
+        }
+
+        .content {
+            padding: 40px 30px;
+        }
+
+        .section {
+            margin-bottom: 50px;
+        }
+
+        .section-title {
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title.strong {
+            color: #667eea;
+        }
+
+        .section-title.potential {
+            color: #764ba2;
+        }
+
+        .section-title.continuation-yesterday {
+            color: #0f766e;
+            border-bottom-color: #0f766e;
+        }
+
+        .section-title.continuation-daybefore {
+            color: #b45309;
+            border-bottom-color: #b45309;
+        }
+
+        .stock-card.still-valid {
+            background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%);
+        }
+
+        .stock-card.no-longer-valid {
+            background: linear-gradient(135deg, #fff7ed 0%, #fed7aa 100%);
+            opacity: 0.75;
+        }
+
+        .stock-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stock-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+        }
+
+        .stock-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.2);
+        }
+
+        .stock-code {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+
+        .stock-name {
+            font-size: 1.1em;
+            color: #333;
+        }
+
+        .stock-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin-top: 6px;
+        }
+
+        .stock-tag {
+            background: rgba(102, 126, 234, 0.12);
+            color: #5a6fd6;
+            font-size: 0.72em;
+            padding: 2px 7px;
+            border-radius: 10px;
+            border: 1px solid rgba(102, 126, 234, 0.25);
+            white-space: nowrap;
+        }
+
+        .stock-info {
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+            font-size: 1.2em;
+        }
+
+        .chart-container {
+            margin-top: 30px;
+            display: grid;
+            gap: 20px;
+        }
+
+        .chart-image {
+            width: 100%;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            transition: transform 0.2s;
+        }
+
+        .chart-image:hover {
+            transform: scale(1.02);
+            cursor: pointer;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 30px;
+            background: #f5f7fa;
+            color: #666;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: bold;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .stock-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+
+            .content {
+                padding: 20px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 台股推薦</h1>
+            <div class="date">2026-12-21</div>
+        </div>
+
+        <div class="content">
+
+            <div style="text-align: center; margin-bottom: 35px;">
+                <a href="2026-12-21_hot.html" class="btn" style="background: linear-gradient(135deg, #e67e22 0%, #d35400 100%); font-size: 1.1em; padding: 14px 36px;">
+                    🔥 觀察池 & 熱門族群 (2026-12-21)
+                </a>
+            </div>
+
+            <div class="section">
+                <div class="section-title strong">
+                    <span>👀</span>
+                    <span>有機會噴 - 前100大交易量能</span>
+                </div>
+
+                <div class="stock-grid">
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=3702', '_blank')">
+                        <div class="stock-code">3702</div>
+                        <div class="stock-name">大聯大</div>
+                        
+                        <div class="stock-info">斜率: 0.309</div>
+                        <div style="display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap;">
+                            <span style="background: #eef2ff; color: #4338ca; padding: 2px 7px; border-radius: 4px; font-size: 0.75em;">P/E 5.4</span>
+                            <span style="background: #fef3c7; color: #92400e; padding: 2px 7px; border-radius: 4px; font-size: 0.75em;">殖利率 4.27%</span>
+                            <span style="background: #ecfdf5; color: #065f46; padding: 2px 7px; border-radius: 4px; font-size: 0.75em;">P/B 1.37</span>
+                        </div>
+                        <div style="display: flex; gap: 6px; margin-top: 4px; flex-wrap: wrap;">
+                            <span style="background: #fee2e2; color: #991b1b; padding: 2px 7px; border-radius: 4px; font-size: 0.75em;">外資 -45,555,183</span>
+                            <span style="background: #dcfce7; color: #166534; padding: 2px 7px; border-radius: 4px; font-size: 0.75em;">投信 +54,803,056</span>
+                        </div>
+                        <div style="margin-top: 4px;">
+                            <span style="background: #dcfce7; color: #059669; padding: 2px 7px; border-radius: 4px; font-size: 0.75em; font-weight: bold;">4/4 策略看好</span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="chart-container">
+
+                    <img src="images/2026-12-21/有機會噴-前100大交易量能_batch_1_2026-12-21_063949.png" alt="K線圖" class="chart-image" onclick="window.open('images/2026-12-21/有機會噴-前100大交易量能_batch_1_2026-12-21_063949.png', '_blank')">
+
+                </div>
+
+            </div>
+
+            <div class="section">
+                <div class="section-title potential">
+                    <span>👀</span>
+                    <span>有機會噴 - 其餘</span>
+                </div>
+
+                <div class="stock-grid">
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=9939', '_blank')">
+                        <div class="stock-code">9939</div>
+                        <div class="stock-name">宏全</div>
+                        
+                        <div class="stock-info">斜率: 0.656</div>
+                        <div style="display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap;">
+                            <span style="background: #eef2ff; color: #4338ca; padding: 2px 7px; border-radius: 4px; font-size: 0.75em;">P/E 11.6</span>
+                            <span style="background: #fef3c7; color: #92400e; padding: 2px 7px; border-radius: 4px; font-size: 0.75em;">殖利率 4.71%</span>
+                            <span style="background: #ecfdf5; color: #065f46; padding: 2px 7px; border-radius: 4px; font-size: 0.75em;">P/B 1.83</span>
+                        </div>
+                        <div style="display: flex; gap: 6px; margin-top: 4px; flex-wrap: wrap;">
+                            <span style="background: #dcfce7; color: #166534; padding: 2px 7px; border-radius: 4px; font-size: 0.75em;">外資 +1,346,566</span>
+                            <span style="background: #dcfce7; color: #166534; padding: 2px 7px; border-radius: 4px; font-size: 0.75em;">投信 +1,406,602</span>
+                            <span style="background: #dcfce7; color: #166534; padding: 2px 7px; border-radius: 4px; font-size: 0.75em; font-weight: bold;">連買3日</span>
+                        </div>
+                        <div style="margin-top: 4px;">
+                            <span style="background: #dcfce7; color: #059669; padding: 2px 7px; border-radius: 4px; font-size: 0.75em; font-weight: bold;">3/4 策略看好</span>
+                        </div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=2385', '_blank')">
+                        <div class="stock-code">2385</div>
+                        <div class="stock-name">群光</div>
+                        <div class="stock-tags"><span class="stock-tag">電子零組件</span></div>
+                        <div class="stock-info">斜率: 0.364</div>
+                        <div style="display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap;">
+                            <span style="background: #eef2ff; color: #4338ca; padding: 2px 7px; border-radius: 4px; font-size: 0.75em;">P/E 11.6</span>
+                            <span style="background: #fef3c7; color: #92400e; padding: 2px 7px; border-radius: 4px; font-size: 0.75em;">殖利率 7.61%</span>
+                            <span style="background: #ecfdf5; color: #065f46; padding: 2px 7px; border-radius: 4px; font-size: 0.75em;">P/B 1.49</span>
+                        </div>
+                        <div style="display: flex; gap: 6px; margin-top: 4px; flex-wrap: wrap;">
+                            <span style="background: #dcfce7; color: #166534; padding: 2px 7px; border-radius: 4px; font-size: 0.75em;">外資 +1,589,298</span>
+                            <span style="background: #dcfce7; color: #166534; padding: 2px 7px; border-radius: 4px; font-size: 0.75em;">投信 +980,550</span>
+                            <span style="background: #dcfce7; color: #166534; padding: 2px 7px; border-radius: 4px; font-size: 0.75em; font-weight: bold;">連買3日</span>
+                        </div>
+                        <div style="margin-top: 4px;">
+                            <span style="background: #fef3c7; color: #92400e; padding: 2px 7px; border-radius: 4px; font-size: 0.75em;">融資連減12日</span>
+                        </div>
+                        <div style="margin-top: 4px;">
+                            <span style="background: #dcfce7; color: #059669; padding: 2px 7px; border-radius: 4px; font-size: 0.75em; font-weight: bold;">3/4 策略看好</span>
+                        </div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=2855', '_blank')">
+                        <div class="stock-code">2855</div>
+                        <div class="stock-name">統一證</div>
+                        <div class="stock-tags"><span class="stock-tag">金融</span></div>
+                        <div class="stock-info">斜率: 0.181</div>
+                        <div style="display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap;">
+                            <span style="background: #eef2ff; color: #4338ca; padding: 2px 7px; border-radius: 4px; font-size: 0.75em;">P/E 5.1</span>
+                            <span style="background: #fef3c7; color: #92400e; padding: 2px 7px; border-radius: 4px; font-size: 0.75em;">殖利率 4.36%</span>
+                            <span style="background: #ecfdf5; color: #065f46; padding: 2px 7px; border-radius: 4px; font-size: 0.75em;">P/B 1.54</span>
+                        </div>
+                        <div style="display: flex; gap: 6px; margin-top: 4px; flex-wrap: wrap;">
+                            <span style="background: #fee2e2; color: #991b1b; padding: 2px 7px; border-radius: 4px; font-size: 0.75em;">外資 -4,013,322</span>
+                            <span style="background: #dcfce7; color: #166534; padding: 2px 7px; border-radius: 4px; font-size: 0.75em;">投信 +6,229,317</span>
+                        </div>
+                        <div style="margin-top: 4px;">
+                            <span style="background: #dcfce7; color: #059669; padding: 2px 7px; border-radius: 4px; font-size: 0.75em; font-weight: bold;">4/4 策略看好</span>
+                        </div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=4533', '_blank')">
+                        <div class="stock-code">4533</div>
+                        <div class="stock-name">協易機</div>
+                        <div class="stock-tags"><span class="stock-tag">重電</span><span class="stock-tag">馬達</span></div>
+                        <div class="stock-info">斜率: 0.279</div>
+                        <div style="display: flex; gap: 6px; margin-top: 4px; flex-wrap: wrap;">
+                            <span style="background: #fee2e2; color: #991b1b; padding: 2px 7px; border-radius: 4px; font-size: 0.75em;">外資 -799,015</span>
+                            <span style="background: #f3f4f6; color: #6b7280; padding: 2px 7px; border-radius: 4px; font-size: 0.75em;">投信 +0</span>
+                            <span style="background: #dcfce7; color: #166534; padding: 2px 7px; border-radius: 4px; font-size: 0.75em; font-weight: bold;">連買3日</span>
+                        </div>
+                        <div style="margin-top: 4px;">
+                            <span style="background: #dcfce7; color: #059669; padding: 2px 7px; border-radius: 4px; font-size: 0.75em; font-weight: bold;">4/4 策略看好</span>
+                        </div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=5309', '_blank')">
+                        <div class="stock-code">5309</div>
+                        <div class="stock-name">系統電</div>
+                        <div class="stock-tags"><span class="stock-tag">電子零組件</span></div>
+                        <div class="stock-info">斜率: 0.334</div>
+                        <div style="display: flex; gap: 6px; margin-top: 4px; flex-wrap: wrap;">
+                            <span style="background: #dcfce7; color: #166534; padding: 2px 7px; border-radius: 4px; font-size: 0.75em;">外資 +1,428,481</span>
+                            <span style="background: #fee2e2; color: #991b1b; padding: 2px 7px; border-radius: 4px; font-size: 0.75em;">投信 -74,000</span>
+                            <span style="background: #dcfce7; color: #166534; padding: 2px 7px; border-radius: 4px; font-size: 0.75em; font-weight: bold;">連買4日</span>
+                        </div>
+                        <div style="margin-top: 4px;">
+                            <span style="background: #fef3c7; color: #92400e; padding: 2px 7px; border-radius: 4px; font-size: 0.75em;">融資連減4日</span>
+                        </div>
+                        <div style="margin-top: 4px;">
+                            <span style="background: #dcfce7; color: #059669; padding: 2px 7px; border-radius: 4px; font-size: 0.75em; font-weight: bold;">3/4 策略看好</span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="chart-container">
+
+                    <img src="images/2026-12-21/有機會噴-其餘_batch_1_2026-12-21_063950.png" alt="K線圖" class="chart-image" onclick="window.open('images/2026-12-21/有機會噴-其餘_batch_1_2026-12-21_063950.png', '_blank')">
+
+                </div>
+
+            </div>
+
+            <div class="section">
+                <div class="section-title continuation-yesterday">
+                    <span>🔄</span>
+                    <span>昨日延續觀察（2026-12-18 推薦）</span>
+                </div>
+
+                <div class="stock-grid">
+
+                    <div class="stock-card still-valid" onclick="window.open('chart.html?code=2480', '_blank')">
+                        <span style="display:inline-block;background:#134e4a;color:white;font-size:0.8em;font-weight:bold;padding:3px 10px;border-radius:12px;margin-bottom:6px;">仍符合</span>
+                        <div class="stock-code">2480</div>
+                        <div class="stock-name">敦陽科</div>
+                        <div class="stock-tags"><span class="stock-tag">資安</span></div>
+                        <div style="display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap;">
+                            <span style="background: #eef2ff; color: #4338ca; padding: 2px 7px; border-radius: 4px; font-size: 0.75em;">P/E 21.2</span>
+                            <span style="background: #fef3c7; color: #92400e; padding: 2px 7px; border-radius: 4px; font-size: 0.75em;">殖利率 3.98%</span>
+                            <span style="background: #ecfdf5; color: #065f46; padding: 2px 7px; border-radius: 4px; font-size: 0.75em;">P/B 5.81</span>
+                        </div>
+                        <div style="display: flex; gap: 6px; margin-top: 4px; flex-wrap: wrap;">
+                            <span style="background: #dcfce7; color: #166534; padding: 2px 7px; border-radius: 4px; font-size: 0.75em;">外資 +479,747</span>
+                            <span style="background: #dcfce7; color: #166534; padding: 2px 7px; border-radius: 4px; font-size: 0.75em;">投信 +113,419</span>
+                            <span style="background: #dcfce7; color: #166534; padding: 2px 7px; border-radius: 4px; font-size: 0.75em; font-weight: bold;">連買3日</span>
+                        </div>
+                        <div style="margin-top: 4px;">
+                            <span style="background: #dcfce7; color: #059669; padding: 2px 7px; border-radius: 4px; font-size: 0.75em; font-weight: bold;">4/4 策略看好</span>
+                        </div>
+                    </div>
+
+                    <div class="stock-card still-valid" onclick="window.open('chart.html?code=4919', '_blank')">
+                        <span style="display:inline-block;background:#134e4a;color:white;font-size:0.8em;font-weight:bold;padding:3px 10px;border-radius:12px;margin-bottom:6px;">仍符合</span>
+                        <div class="stock-code">4919</div>
+                        <div class="stock-name">新唐</div>
+                        <div class="stock-tags"><span class="stock-tag">伺服器ODM</span><span class="stock-tag">半導體</span></div>
+                        <div style="display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap;">
+                            <span style="background: #eef2ff; color: #4338ca; padding: 2px 7px; border-radius: 4px; font-size: 0.75em;">P/E -</span>
+                            <span style="background: #fef3c7; color: #92400e; padding: 2px 7px; border-radius: 4px; font-size: 0.75em;">殖利率 -</span>
+                            <span style="background: #ecfdf5; color: #065f46; padding: 2px 7px; border-radius: 4px; font-size: 0.75em;">P/B 2.84</span>
+                        </div>
+                        <div style="display: flex; gap: 6px; margin-top: 4px; flex-wrap: wrap;">
+                            <span style="background: #dcfce7; color: #166534; padding: 2px 7px; border-radius: 4px; font-size: 0.75em;">外資 +632,424</span>
+                            <span style="background: #fee2e2; color: #991b1b; padding: 2px 7px; border-radius: 4px; font-size: 0.75em;">投信 -15,238</span>
+                        </div>
+                        <div style="margin-top: 4px;">
+                            <span style="background: #dcfce7; color: #059669; padding: 2px 7px; border-radius: 4px; font-size: 0.75em; font-weight: bold;">4/4 策略看好</span>
+                        </div>
+                    </div>
+
+                    <div class="stock-card still-valid" onclick="window.open('chart.html?code=4147', '_blank')">
+                        <span style="display:inline-block;background:#134e4a;color:white;font-size:0.8em;font-weight:bold;padding:3px 10px;border-radius:12px;margin-bottom:6px;">仍符合</span>
+                        <div class="stock-code">4147</div>
+                        <div class="stock-name">中裕</div>
+                        <div class="stock-tags"><span class="stock-tag">生技醫療</span></div>
+                        <div style="display: flex; gap: 6px; margin-top: 4px; flex-wrap: wrap;">
+                            <span style="background: #dcfce7; color: #166534; padding: 2px 7px; border-radius: 4px; font-size: 0.75em;">外資 +1,054,199</span>
+                            <span style="background: #dcfce7; color: #166534; padding: 2px 7px; border-radius: 4px; font-size: 0.75em;">投信 +220,000</span>
+                        </div>
+                        <div style="margin-top: 4px;">
+                            <span style="background: #dcfce7; color: #059669; padding: 2px 7px; border-radius: 4px; font-size: 0.75em; font-weight: bold;">4/4 策略看好</span>
+                        </div>
+                    </div>
+
+                    <div class="stock-card still-valid" onclick="window.open('chart.html?code=2495', '_blank')">
+                        <span style="display:inline-block;background:#134e4a;color:white;font-size:0.8em;font-weight:bold;padding:3px 10px;border-radius:12px;margin-bottom:6px;">仍符合</span>
+                        <div class="stock-code">2495</div>
+                        <div class="stock-name">普安</div>
+                        <div class="stock-tags"><span class="stock-tag">電腦週邊</span></div>
+                        <div style="display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap;">
+                            <span style="background: #eef2ff; color: #4338ca; padding: 2px 7px; border-radius: 4px; font-size: 0.75em;">P/E 15.0</span>
+                            <span style="background: #fef3c7; color: #92400e; padding: 2px 7px; border-radius: 4px; font-size: 0.75em;">殖利率 2.68%</span>
+                            <span style="background: #ecfdf5; color: #065f46; padding: 2px 7px; border-radius: 4px; font-size: 0.75em;">P/B 1.72</span>
+                        </div>
+                        <div style="display: flex; gap: 6px; margin-top: 4px; flex-wrap: wrap;">
+                            <span style="background: #fee2e2; color: #991b1b; padding: 2px 7px; border-radius: 4px; font-size: 0.75em;">外資 -26,916</span>
+                            <span style="background: #dcfce7; color: #166534; padding: 2px 7px; border-radius: 4px; font-size: 0.75em;">投信 +189,000</span>
+                        </div>
+                        <div style="margin-top: 4px;">
+                            <span style="background: #dcfce7; color: #059669; padding: 2px 7px; border-radius: 4px; font-size: 0.75em; font-weight: bold;">4/4 策略看好</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title continuation-daybefore">
+                    <span>📋</span>
+                    <span>前日延續觀察（2026-12-17 推薦）</span>
+                </div>
+
+                <div class="stock-grid">
+
+                    <div class="stock-card still-valid" onclick="window.open('chart.html?code=3596', '_blank')">
+                        <span style="display:inline-block;background:#134e4a;color:white;font-size:0.8em;font-weight:bold;padding:3px 10px;border-radius:12px;margin-bottom:6px;">仍符合</span>
+                        <div class="stock-code">3596</div>
+                        <div class="stock-name">智易</div>
+                        <div class="stock-tags"><span class="stock-tag">WiFi</span><span class="stock-tag">網通</span></div>
+                        <div style="display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap;">
+                            <span style="background: #eef2ff; color: #4338ca; padding: 2px 7px; border-radius: 4px; font-size: 0.75em;">P/E 12.0</span>
+                            <span style="background: #fef3c7; color: #92400e; padding: 2px 7px; border-radius: 4px; font-size: 0.75em;">殖利率 5.73%</span>
+                            <span style="background: #ecfdf5; color: #065f46; padding: 2px 7px; border-radius: 4px; font-size: 0.75em;">P/B 2.01</span>
+                        </div>
+                        <div style="display: flex; gap: 6px; margin-top: 4px; flex-wrap: wrap;">
+                            <span style="background: #fee2e2; color: #991b1b; padding: 2px 7px; border-radius: 4px; font-size: 0.75em;">外資 -1,731,877</span>
+                            <span style="background: #dcfce7; color: #166534; padding: 2px 7px; border-radius: 4px; font-size: 0.75em;">投信 +2,787,897</span>
+                            <span style="background: #dcfce7; color: #166534; padding: 2px 7px; border-radius: 4px; font-size: 0.75em; font-weight: bold;">連買3日</span>
+                        </div>
+                        <div style="margin-top: 4px;">
+                            <span style="background: #dcfce7; color: #059669; padding: 2px 7px; border-radius: 4px; font-size: 0.75em; font-weight: bold;">3/4 策略看好</span>
+                        </div>
+                    </div>
+
+                    <div class="stock-card still-valid" onclick="window.open('chart.html?code=3706', '_blank')">
+                        <span style="display:inline-block;background:#134e4a;color:white;font-size:0.8em;font-weight:bold;padding:3px 10px;border-radius:12px;margin-bottom:6px;">仍符合</span>
+                        <div class="stock-code">3706</div>
+                        <div class="stock-name">神達</div>
+                        <div class="stock-tags"><span class="stock-tag">邊緣AI</span><span class="stock-tag">工業電腦</span></div>
+                        <div style="display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap;">
+                            <span style="background: #eef2ff; color: #4338ca; padding: 2px 7px; border-radius: 4px; font-size: 0.75em;">P/E 12.8</span>
+                            <span style="background: #fef3c7; color: #92400e; padding: 2px 7px; border-radius: 4px; font-size: 0.75em;">殖利率 6.13%</span>
+                            <span style="background: #ecfdf5; color: #065f46; padding: 2px 7px; border-radius: 4px; font-size: 0.75em;">P/B 1.21</span>
+                        </div>
+                        <div style="display: flex; gap: 6px; margin-top: 4px; flex-wrap: wrap;">
+                            <span style="background: #fee2e2; color: #991b1b; padding: 2px 7px; border-radius: 4px; font-size: 0.75em;">外資 -3,168,166</span>
+                            <span style="background: #dcfce7; color: #166534; padding: 2px 7px; border-radius: 4px; font-size: 0.75em;">投信 +16,083,443</span>
+                            <span style="background: #dcfce7; color: #166534; padding: 2px 7px; border-radius: 4px; font-size: 0.75em; font-weight: bold;">連買9日</span>
+                        </div>
+                        <div style="margin-top: 4px;">
+                            <span style="background: #fef3c7; color: #92400e; padding: 2px 7px; border-radius: 4px; font-size: 0.75em;">融資連減5日</span>
+                        </div>
+                        <div style="margin-top: 4px;">
+                            <span style="background: #dcfce7; color: #059669; padding: 2px 7px; border-radius: 4px; font-size: 0.75em; font-weight: bold;">4/4 策略看好</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title" style="color: #e74c3c; border-bottom-color: #e74c3c;">
+                    <span>🔥</span>
+                    <span>破底翻型態 (五日內) - 至少等三天站穩十日線</span>
+                </div>
+
+                <div class="stock-grid">
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=2937', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">2937</div>
+                        <div class="stock-name">集雅社</div>
+                        <div class="stock-info">收回: 12/21 (1.87%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=9926', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">9926</div>
+                        <div class="stock-name">新海</div>
+                        <div class="stock-info">收回: 12/18 (1.24%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=1472', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">1472</div>
+                        <div class="stock-name">三洋實業</div>
+                        <div class="stock-info">收回: 12/18 (2.98%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=1614', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">1614</div>
+                        <div class="stock-name">三洋電</div>
+                        <div class="stock-info">收回: 12/18 (2.87%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=1712', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">1712</div>
+                        <div class="stock-name">興農</div>
+                        <div class="stock-info">收回: 12/18 (0.90%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=1307', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">1307</div>
+                        <div class="stock-name">三芳</div>
+                        <div class="stock-info">收回: 12/18 (2.88%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=1752', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">1752</div>
+                        <div class="stock-name">南光</div>
+                        <div class="stock-info">收回: 12/18 (3.51%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=4126', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">4126</div>
+                        <div class="stock-name">太醫</div>
+                        <div class="stock-info">收回: 12/18 (1.27%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=1218', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">1218</div>
+                        <div class="stock-name">泰山</div>
+                        <div class="stock-info">收回: 12/18 (3.23%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=1103', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">1103</div>
+                        <div class="stock-name">嘉泥</div>
+                        <div class="stock-info">收回: 12/18 (3.90%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=2432', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">2432</div>
+                        <div class="stock-name">倚天酷碁-創</div>
+                        <div class="stock-info">收回: 12/18 (2.42%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=9918', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">9918</div>
+                        <div class="stock-name">欣天然</div>
+                        <div class="stock-info">收回: 12/18 (1.99%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=4432', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">4432</div>
+                        <div class="stock-name">銘旺實</div>
+                        <div class="stock-info">收回: 12/18 (2.33%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=3052', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">3052</div>
+                        <div class="stock-name">夆典</div>
+                        <div class="stock-info">收回: 12/17 (2.20%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=2820', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">2820</div>
+                        <div class="stock-name">華票</div>
+                        <div class="stock-info">收回: 12/17 (0.98%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=2762', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">2762</div>
+                        <div class="stock-name">世界健身-KY</div>
+                        <div class="stock-info">收回: 12/17 (1.40%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=2753', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">2753</div>
+                        <div class="stock-name">八方雲集</div>
+                        <div class="stock-info">收回: 12/17 (3.94%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=2731', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">2731</div>
+                        <div class="stock-name">雄獅</div>
+                        <div class="stock-info">收回: 12/17 (3.66%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=2706', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">2706</div>
+                        <div class="stock-name">第一店</div>
+                        <div class="stock-info">收回: 12/17 (1.76%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=2852', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">2852</div>
+                        <div class="stock-name">第一保</div>
+                        <div class="stock-info">收回: 12/17 (1.86%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=2617', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">2617</div>
+                        <div class="stock-name">台航</div>
+                        <div class="stock-info">收回: 12/17 (3.64%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=2613', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">2613</div>
+                        <div class="stock-name">中櫃</div>
+                        <div class="stock-info">收回: 12/17 (5.35%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=2905', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">2905</div>
+                        <div class="stock-name">三商</div>
+                        <div class="stock-info">收回: 12/17 (5.42%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=2535', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">2535</div>
+                        <div class="stock-name">達欣工</div>
+                        <div class="stock-info">收回: 12/17 (2.84%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=2734', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">2734</div>
+                        <div class="stock-name">易飛網</div>
+                        <div class="stock-info">收回: 12/17 (5.69%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=5525', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">5525</div>
+                        <div class="stock-name">順天</div>
+                        <div class="stock-info">收回: 12/17 (6.52%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=3171', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">3171</div>
+                        <div class="stock-name">炎洲流通</div>
+                        <div class="stock-info">收回: 12/17 (5.79%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=4711', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">4711</div>
+                        <div class="stock-name">永純</div>
+                        <div class="stock-info">收回: 12/17 (3.91%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=6266', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">6266</div>
+                        <div class="stock-name">泰詠</div>
+                        <div class="stock-info">收回: 12/17 (5.24%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=5489', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">5489</div>
+                        <div class="stock-name">彩富</div>
+                        <div class="stock-info">收回: 12/17 (3.46%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=5324', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">5324</div>
+                        <div class="stock-name">士開</div>
+                        <div class="stock-info">收回: 12/17 (2.50%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=5315', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">5315</div>
+                        <div class="stock-name">光聯</div>
+                        <div class="stock-info">收回: 12/17 (4.98%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=5014', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">5014</div>
+                        <div class="stock-name">建錩</div>
+                        <div class="stock-info">收回: 12/17 (5.53%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=4754', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">4754</div>
+                        <div class="stock-name">國碳科</div>
+                        <div class="stock-info">收回: 12/17 (1.69%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=4736', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">4736</div>
+                        <div class="stock-name">泰博</div>
+                        <div class="stock-info">收回: 12/17 (2.61%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=3188', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">3188</div>
+                        <div class="stock-name">鑫龍騰</div>
+                        <div class="stock-info">收回: 12/17 (3.81%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=4114', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">4114</div>
+                        <div class="stock-name">健喬</div>
+                        <div class="stock-info">收回: 12/17 (4.07%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=3546', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">3546</div>
+                        <div class="stock-name">宇峻</div>
+                        <div class="stock-info">收回: 12/17 (1.95%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=4190', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">4190</div>
+                        <div class="stock-name">佐登-KY</div>
+                        <div class="stock-info">收回: 12/17 (10.17%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=3652', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">3652</div>
+                        <div class="stock-name">精聯</div>
+                        <div class="stock-info">收回: 12/17 (6.06%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=2506', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">2506</div>
+                        <div class="stock-name">太設</div>
+                        <div class="stock-info">收回: 12/17 (2.63%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=3206', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">3206</div>
+                        <div class="stock-name">志豐</div>
+                        <div class="stock-info">收回: 12/17 (4.14%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=3512', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">3512</div>
+                        <div class="stock-name">皇龍</div>
+                        <div class="stock-info">收回: 12/17 (8.06%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=6776', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">6776</div>
+                        <div class="stock-name">展碁國際</div>
+                        <div class="stock-info">收回: 12/17 (4.74%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=2065', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">2065</div>
+                        <div class="stock-name">世豐</div>
+                        <div class="stock-info">收回: 12/17 (1.73%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=8463', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">8463</div>
+                        <div class="stock-name">潤泰材</div>
+                        <div class="stock-info">收回: 12/17 (3.75%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=9927', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">9927</div>
+                        <div class="stock-name">泰銘</div>
+                        <div class="stock-info">收回: 12/17 (2.03%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=1227', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">1227</div>
+                        <div class="stock-name">佳格</div>
+                        <div class="stock-info">收回: 12/17 (1.35%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=1231', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">1231</div>
+                        <div class="stock-name">聯華食</div>
+                        <div class="stock-info">收回: 12/17 (2.67%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=1315', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">1315</div>
+                        <div class="stock-name">達新</div>
+                        <div class="stock-info">收回: 12/17 (3.31%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=8341', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">8341</div>
+                        <div class="stock-name">日友</div>
+                        <div class="stock-info">收回: 12/17 (1.30%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=1417', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">1417</div>
+                        <div class="stock-name">嘉裕</div>
+                        <div class="stock-info">收回: 12/17 (3.50%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=1441', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">1441</div>
+                        <div class="stock-name">大東</div>
+                        <div class="stock-info">收回: 12/17 (1.47%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=5533', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">5533</div>
+                        <div class="stock-name">皇鼎</div>
+                        <div class="stock-info">收回: 12/17 (1.53%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=1445', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">1445</div>
+                        <div class="stock-name">大宇</div>
+                        <div class="stock-info">收回: 12/17 (2.25%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=1451', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">1451</div>
+                        <div class="stock-name">年興</div>
+                        <div class="stock-info">收回: 12/17 (2.17%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=7705', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">7705</div>
+                        <div class="stock-name">三商餐飲</div>
+                        <div class="stock-info">收回: 12/17 (1.89%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=1455', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">1455</div>
+                        <div class="stock-name">集盛</div>
+                        <div class="stock-info">收回: 12/17 (3.63%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=1457', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">1457</div>
+                        <div class="stock-name">宜進</div>
+                        <div class="stock-info">收回: 12/17 (4.55%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=1474', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">1474</div>
+                        <div class="stock-name">弘裕</div>
+                        <div class="stock-info">收回: 12/17 (4.04%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=6281', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">6281</div>
+                        <div class="stock-name">全國電</div>
+                        <div class="stock-info">收回: 12/17 (2.02%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=6192', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">6192</div>
+                        <div class="stock-name">巨路</div>
+                        <div class="stock-info">收回: 12/17 (4.04%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=1783', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">1783</div>
+                        <div class="stock-name">和康生</div>
+                        <div class="stock-info">收回: 12/17 (5.16%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=2020', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">2020</div>
+                        <div class="stock-name">美亞</div>
+                        <div class="stock-info">收回: 12/17 (2.39%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=2108', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">2108</div>
+                        <div class="stock-name">南帝</div>
+                        <div class="stock-info">收回: 12/17 (3.41%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=2114', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">2114</div>
+                        <div class="stock-name">鑫永銓</div>
+                        <div class="stock-info">收回: 12/17 (1.06%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=2115', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">2115</div>
+                        <div class="stock-name">六暉-KY</div>
+                        <div class="stock-info">收回: 12/17 (3.24%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=5607', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">5607</div>
+                        <div class="stock-name">遠雄港</div>
+                        <div class="stock-info">收回: 12/17 (4.30%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=9912', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">9912</div>
+                        <div class="stock-name">偉聯</div>
+                        <div class="stock-info">收回: 12/17 (3.16%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=6936', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">6936</div>
+                        <div class="stock-name">永鴻生技</div>
+                        <div class="stock-info">收回: 12/16 (2.44%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=6592', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">6592</div>
+                        <div class="stock-name">和潤企業</div>
+                        <div class="stock-info">收回: 12/16 (2.17%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=6771', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">6771</div>
+                        <div class="stock-name">平和環保-創</div>
+                        <div class="stock-info">收回: 12/16 (2.94%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=1442', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">1442</div>
+                        <div class="stock-name">名軒</div>
+                        <div class="stock-info">收回: 12/16 (3.18%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=1402', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">1402</div>
+                        <div class="stock-name">遠東新</div>
+                        <div class="stock-info">收回: 12/16 (1.81%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=1455', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">1455</div>
+                        <div class="stock-name">集盛</div>
+                        <div class="stock-info">收回: 12/16 (1.99%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=1726', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">1726</div>
+                        <div class="stock-name">永記</div>
+                        <div class="stock-info">收回: 12/16 (1.38%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=1295', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">1295</div>
+                        <div class="stock-name">生合</div>
+                        <div class="stock-info">收回: 12/16 (5.12%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=2820', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">2820</div>
+                        <div class="stock-name">華票</div>
+                        <div class="stock-info">收回: 12/16 (0.97%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=2362', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">2362</div>
+                        <div class="stock-name">藍天</div>
+                        <div class="stock-info">收回: 12/16 (2.26%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=2613', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">2613</div>
+                        <div class="stock-name">中櫃</div>
+                        <div class="stock-info">收回: 12/16 (2.37%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=2607', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">2607</div>
+                        <div class="stock-name">榮運</div>
+                        <div class="stock-info">收回: 12/16 (2.45%)</div>
+                    </div>
+
+                    <div class="stock-card" onclick="window.open('chart.html?code=2373', '_blank')" style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);">
+                        <div class="stock-code" style="color: #e74c3c;">2373</div>
+                        <div class="stock-name">震旦行</div>
+                        <div class="stock-info">收回: 12/16 (5.52%)</div>
+                    </div>
+
+                </div>
+
+                <div class="chart-container">
+
+                    <img src="images/2026-12-21/破底翻_batch_10_2026-12-21_064006.png" alt="破底翻K線圖" class="chart-image" onclick="window.open('images/2026-12-21/破底翻_batch_10_2026-12-21_064006.png', '_blank')">
+
+                    <img src="images/2026-12-21/破底翻_batch_11_2026-12-21_064007.png" alt="破底翻K線圖" class="chart-image" onclick="window.open('images/2026-12-21/破底翻_batch_11_2026-12-21_064007.png', '_blank')">
+
+                    <img src="images/2026-12-21/破底翻_batch_12_2026-12-21_064009.png" alt="破底翻K線圖" class="chart-image" onclick="window.open('images/2026-12-21/破底翻_batch_12_2026-12-21_064009.png', '_blank')">
+
+                    <img src="images/2026-12-21/破底翻_batch_13_2026-12-21_064010.png" alt="破底翻K線圖" class="chart-image" onclick="window.open('images/2026-12-21/破底翻_batch_13_2026-12-21_064010.png', '_blank')">
+
+                    <img src="images/2026-12-21/破底翻_batch_14_2026-12-21_064011.png" alt="破底翻K線圖" class="chart-image" onclick="window.open('images/2026-12-21/破底翻_batch_14_2026-12-21_064011.png', '_blank')">
+
+                    <img src="images/2026-12-21/破底翻_batch_1_2026-12-21_063951.png" alt="破底翻K線圖" class="chart-image" onclick="window.open('images/2026-12-21/破底翻_batch_1_2026-12-21_063951.png', '_blank')">
+
+                    <img src="images/2026-12-21/破底翻_batch_2_2026-12-21_063953.png" alt="破底翻K線圖" class="chart-image" onclick="window.open('images/2026-12-21/破底翻_batch_2_2026-12-21_063953.png', '_blank')">
+
+                    <img src="images/2026-12-21/破底翻_batch_3_2026-12-21_063955.png" alt="破底翻K線圖" class="chart-image" onclick="window.open('images/2026-12-21/破底翻_batch_3_2026-12-21_063955.png', '_blank')">
+
+                    <img src="images/2026-12-21/破底翻_batch_4_2026-12-21_063956.png" alt="破底翻K線圖" class="chart-image" onclick="window.open('images/2026-12-21/破底翻_batch_4_2026-12-21_063956.png', '_blank')">
+
+                    <img src="images/2026-12-21/破底翻_batch_5_2026-12-21_063958.png" alt="破底翻K線圖" class="chart-image" onclick="window.open('images/2026-12-21/破底翻_batch_5_2026-12-21_063958.png', '_blank')">
+
+                    <img src="images/2026-12-21/破底翻_batch_6_2026-12-21_063959.png" alt="破底翻K線圖" class="chart-image" onclick="window.open('images/2026-12-21/破底翻_batch_6_2026-12-21_063959.png', '_blank')">
+
+                    <img src="images/2026-12-21/破底翻_batch_7_2026-12-21_064001.png" alt="破底翻K線圖" class="chart-image" onclick="window.open('images/2026-12-21/破底翻_batch_7_2026-12-21_064001.png', '_blank')">
+
+                    <img src="images/2026-12-21/破底翻_batch_8_2026-12-21_064002.png" alt="破底翻K線圖" class="chart-image" onclick="window.open('images/2026-12-21/破底翻_batch_8_2026-12-21_064002.png', '_blank')">
+
+                    <img src="images/2026-12-21/破底翻_batch_9_2026-12-21_064004.png" alt="破底翻K線圖" class="chart-image" onclick="window.open('images/2026-12-21/破底翻_batch_9_2026-12-21_064004.png', '_blank')">
+
+                </div>
+
+            </div>
+
+            <div class="nav-buttons">
+                <a href="index.html" class="btn">📅 回到首頁</a>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>⚠️ 本資訊僅供學習研究使用，不構成任何投資建議</p>
+            <p>投資有風險，請謹慎評估</p>
+        </div>
+    </div>
+</body>
+</html>
