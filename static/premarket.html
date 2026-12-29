@@ -37,10 +37,8 @@
   .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; min-width: 0; }
   .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-bottom: 8px; }
   .stamp { font-size: .8rem; color: var(--muted); white-space: nowrap; }
-  .old { color: var(--warn); font-weight: 600; }
   .note { font-size: .8rem; color: var(--muted); margin: 8px 0 0; }
   .banner { border: 1px solid var(--warn); color: var(--warn); border-radius: 12px; padding: 10px 14px; margin: 0; }
-  .up { color: var(--up); } .down { color: var(--down); }
   .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
   .kpis .card { padding: 12px 14px; }
   .k-label, .k-sub { font-size: .8rem; color: var(--muted); }
@@ -53,6 +51,7 @@
   th { text-align: left; color: var(--muted); font-weight: 500; font-size: .8rem; }
   th, td { padding: 8px 7px; border-bottom: 1px solid var(--border); white-space: nowrap; }
   td.wrap { white-space: normal; min-width: 9em; }
+  td.long { white-space: normal; min-width: 24em; }
   .num { text-align: right; }
   .tags { color: var(--muted); font-size: .8rem; }
   tr.pick { cursor: pointer; }
@@ -84,6 +83,9 @@
   .briefs { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
   .briefs b { display: block; }
   .briefs small { color: var(--muted); display: block; }
+  /* 放最後，才蓋得過上面各區塊自己的文字顏色 */
+  .up { color: var(--up); } .down { color: var(--down); }
+  .old { color: var(--warn); font-weight: 600; }
 </style>
 </head>
 <body>
@@ -343,7 +345,7 @@ function renderTables() {
     ['名稱', (r) => `${r.code} ${r.name}`], ['分數', (r) => r.score, { num: 1 }],
     ['收盤', (r) => fmt(r.close), { num: 1 }], pctCol('當日 %', 'pct'), pctCol('20 日超額 %', 'rs20'),
     ['族群', (r) => r.industry],
-    ['入選原因', (r) => (inDisposal.has(r.code) ? '⚠️ 處置中、' : '') + r.reason, { wrap: 1 }],
+    ['入選原因', (r) => (inDisposal.has(r.code) ? '⚠️ 處置中、' : '') + r.reason, { cls: 'long' }],
   ], { onPick: (r) => pickStock(r.code, true), isSel: (r) => r.code === curStock() });
 
   if (tide) {
@@ -421,7 +423,7 @@ function renderSelection() {
     ['名稱', (r) => `${r.code} ${r.name}`], ['收盤', (r) => fmt(r.close), { num: 1 }], pctCol('當日 %', 'pct'), pctCol('5 日 %', 'ret5'),
     ['量比', (r) => fmt(r.vol_ratio), { num: 1 }], ['趨勢', (r) => r.trend],
     ...(state.kind === '題材' ? [['位置', (r) => r.segment || '—']] : []),
-    ['標記', (r) => r.tags, { wrap: 1, cls: 'tags' }],
+    ['標記', (r) => r.tags, { cls: 'tags' }],
   ], { onPick: (r) => pickStock(r.code, true), isSel: (r) => r.code === stock });
 
   const group = (label, rows) => {
@@ -513,7 +515,7 @@ function renderRrg() {
     const p = last(g.trail);
     return { g, value: [p.x, p.y], symbolSize: 8 + Math.sqrt(p.amt / maxAmt) * (narrow ? 24 : 36),
              itemStyle: { color: color(g), opacity: .8 * opacity(g), borderColor: css(g.sector === sel ? '--text' : '--surface'), borderWidth: g.sector === sel ? 2 : 1 },
-             label: { opacity: 1, position: p.x > mx * .5 ? 'left' : 'right',
+             label: { opacity: 1, position: p.x > mx * .7 ? 'left' : 'right',
                       ...(g.sector === sel ? { fontWeight: 600, backgroundColor: css('--surface'), padding: [2, 4], borderRadius: 4 } : {}) } };
   }).sort((a, b) => (a.g.sector === sel) - (b.g.sector === sel) || b.symbolSize - a.symbolSize);  // 選取的畫在最上層
   const chart = chartFor('rrg');
