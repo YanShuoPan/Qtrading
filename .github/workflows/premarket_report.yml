@@ -1,0 +1,75 @@
+name: premarket-report
+
+# 台股盤前日報（gh-pages/premarket/）：用 daily 的個股 K 線與 tide 的加權指數重算族群、觀察名單，
+# 不連外抓資料、不發任何推播。順便重建首頁 index.html，讓入口連結跟著 main 的版本走。
+#
+# 接在 daily-picks、tide-alert 後面跑：先完成的那次會因為兩邊資料日期不同而跳過，後完成的那次才部署。
+# 法人、期貨、美股、重點摘要由 Claude 排程推到 premarket-data 分支（modules/premarket_web.py），
+# 頁面直接讀該分支，不必等這個 workflow。
+on:
+  workflow_run:
+    workflows: [daily-picks, tide-alert]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+# 跟其他會推 gh-pages 的 workflow 共用，避免互相覆蓋
+concurrency:
+  group: gh-pages-deploy
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write  # 推送到 gh-pages 分支
+    steps:
+      - uses: actions/checkout@v5
+
+      # gh-pages 有好幾百 MB 的圖片，只取需要的資料夾（根目錄的檔案會一起取，重建首頁要用）
+      - name: Checkout gh-pages data
+        uses: actions/checkout@v5
+        with:
+          ref: gh-pages
+          path: pages
+          sparse-checkout: |
+            chart_data
+            data
+            tide
+            premarket
+
+      # 分支還沒建立或暫時讀不到時照樣產生日報，只是少了網路整理資料的備份
+      - name: Checkout premarket-data
+        uses: actions/checkout@v5
+        continue-on-error: true
+        with:
+          ref: premarket-data
+          path: web
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install python-dotenv
+
+      - name: Build report
+        run: python -m modules.premarket_report --pages pages --web web --output out
+
+      - name: Rebuild home page
+        if: hashFiles('out/premarket/report.json') != ''
+        run: |
+          (cd pages && python ../generate_index_standalone.py)
+          cp pages/index.html out/index.html
+
+      # 內容沒變時不會產生新 commit
+      - name: Deploy to GitHub Pages
+        if: hashFiles('out/premarket/report.json') != ''
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./out
+          publish_branch: gh-pages
+          keep_files: true

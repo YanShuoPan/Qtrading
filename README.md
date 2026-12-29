@@ -123,6 +123,13 @@ A separate **Tide (潮汐) strategy** times the TAIEX index itself: a long/short
 
 > 規則推導與回測過程見 `backtest/STRATEGY_MEMO.md`（研究文件，未納入版控）。回測以加權指數代理，實際下單台指期有基差、滑價與交易成本；歷史績效不代表未來。
 
+### 📰 台股盤前日報（`premarket/`）
+首頁標題下方的連結進入，一頁看完族群強弱、觀察名單、K 線、潮汐、美股、法人、處置股、新聞重點與族群輪動圖。資料分兩種來源：
+- **自己算的**：`premarket_report.yml` 接在 `daily-picks`、`tide-alert` 之後自動跑（不發推播），用當天的 K 線、選股名單、加權指數與 `data/tags_v2` 產生 `premarket/report.json`
+- **網路整理的**（美股、恐懼貪婪、法人、外資期貨、處置股、重點摘要）：由 Claude 排程推到獨立的 `premarket-data` 分支，頁面直接讀，不經過 gh-pages 部署。把有抓到的 JSON 放進一個資料夾後執行 `python3 modules/premarket_web.py <資料夾>`，格式見該檔的 `SCHEMAS`，加 `--dry-run` 只檢查格式
+
+每個區塊都標資料日期，落後太久會顯示「較舊」。
+
 ### 🐛 除錯與監控
 - **DEBUG_MODE**：詳細執行日誌與錯誤追蹤
 - **Google Drive 狀態監控**：上傳下載進度詳細記錄
@@ -281,6 +288,8 @@ Qtrading/
 │   ├── hot_stocks_sync.py       # 熱門題材股同步（讀取標籤系統資料）
 │   ├── hot_stocks_generator.py  # 熱門題材股生成（RSS/PTT/Anue 爬蟲）
 │   ├── visualization.py         # K線圖表生成
+│   ├── premarket_report.py      # 盤前日報：族群、觀察名單、輪動圖計算
+│   ├── premarket_web.py         # 盤前日報：網路整理資料的格式檢查與發布
 │   └── html_generator.py        # GitHub Pages HTML 生成器（含多維 badge）
 ├── backtest/                     # 潮汐策略（其餘研究腳本未納入版控）
 │   ├── tide_backtest.py         # 潮汐策略引擎（多空互斥、2% 移動停利、布林上緣鎖利）
@@ -302,6 +311,7 @@ Qtrading/
 ├── .github/
 │   └── workflows/
 │       ├── daily.yml            # 每日選股流程
+│       ├── premarket_report.yml # 台股盤前日報 premarket/（接在 daily、tide 之後）
 │       └── tide_alert.yml       # 潮汐策略每日推播＋tide/ 頁面
 └── README.md                    # 專案說明
 ```

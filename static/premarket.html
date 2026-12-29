@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>台股盤前日報</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js" defer></script>
+<!-- 由 premarket_report.yml 部署到 gh-pages 的 premarket/。資料來源：
+     report.json（同資料夾）、../tide/status.json、../chart_data/<代號>.json、premarket-data 分支 -->
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #F3F5F8; --surface: #FFFFFF; --hover: #ECF0F4; --border: #DCE2E9;
+    --text: #172230; --muted: #5B6774; --accent: #4C5FD5;
+    --up: #C9343F; --down: #14804A; --warn: #A85F0C; --info: #2F6FE0;
+    --ma5: #2F6FE0; --ma20: #C77414; --ma60: #8B5CF6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0A0E15; --surface: #111827; --hover: #1B2536; --border: #253046;
+      --text: #E8EDF4; --muted: #9AA7B9; --accent: #93A2FF;
+      --up: #F87481; --down: #35C783; --warn: #F2A657; --info: #6EA3FF;
+      --ma5: #6EA3FF; --ma20: #F2A657; --ma60: #B79CFF;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.6; font-size: 15px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    font-variant-numeric: tabular-nums; -webkit-text-size-adjust: 100%; }
+  .page { max-width: 1160px; margin: 0 auto; padding: 16px 16px 40px; display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+  h1 { font-size: 1.6rem; line-height: 1.3; margin: 6px 0 0; }
+  h2 { font-size: 1.1rem; margin: 0; }
+  h3 { font-size: 1rem; margin: 18px 0 6px; }
+  a { color: var(--accent); }
+  .back { font-size: .88rem; text-decoration: none; display: inline-block; padding: 6px 0; }
+  .lead { margin: 6px 0 0; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; min-width: 0; }
+  .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-bottom: 8px; }
+  .stamp { font-size: .8rem; color: var(--muted); white-space: nowrap; }
+  .old { color: var(--warn); font-weight: 600; }
+  .note { font-size: .8rem; color: var(--muted); margin: 8px 0 0; }
+  .banner { border: 1px solid var(--warn); color: var(--warn); border-radius: 12px; padding: 10px 14px; margin: 0; }
+  .up { color: var(--up); } .down { color: var(--down); }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .kpis .card { padding: 12px 14px; }
+  .k-label, .k-sub { font-size: .8rem; color: var(--muted); }
+  .k-val { font-size: 1.45rem; font-weight: 600; line-height: 1.35; white-space: nowrap; }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 14px; }
+  .sec-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 20px; align-items: start; }
+  @media (max-width: 860px) { .sec-grid { grid-template-columns: minmax(0, 1fr); } }
+  .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  th { text-align: left; color: var(--muted); font-weight: 500; font-size: .8rem; }
+  th, td { padding: 8px 7px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  td.wrap { white-space: normal; min-width: 9em; }
+  .num { text-align: right; }
+  .tags { color: var(--muted); font-size: .8rem; }
+  tr.pick { cursor: pointer; }
+  tr.pick:hover td, tr.sel td { background: var(--hover); }
+  tr.sel td { font-weight: 600; }
+  tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+  tr.pick:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  /* 左右滑動時名稱留在原地 */
+  .pin td:first-child, .pin th:first-child { position: sticky; left: 0; background: var(--surface); z-index: 1; }
+  .pin tr.sel td:first-child, .pin tr.pick:hover td:first-child { background: var(--hover); }
+  .breadth { display: inline-block; width: 36px; height: 7px; border-radius: 4px; background: var(--border); margin-right: 5px; overflow: hidden; vertical-align: middle; }
+  .breadth i { display: block; height: 100%; background: var(--up); }
+  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .seg button { min-height: 40px; min-width: 64px; border: 0; background: none; color: var(--muted); font: inherit; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--surface); }
+  select { font: inherit; font-size: 16px; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px; max-width: 100%; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .8rem; color: var(--muted); margin: 6px 0; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; }
+  .chart { height: 340px; } #rrg { height: 430px; }
+  .empty { color: var(--muted); display: grid; place-items: center; text-align: center; height: 100%; }
+  .action { font-size: 1.1rem; font-weight: 600; margin: 2px 0; }
+  .pre { white-space: pre-line; }
+  .gauge { position: relative; height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--down), var(--warn) 50%, var(--up)); margin: 12px 0 6px; }
+  .gauge i { position: absolute; top: -5px; width: 4px; height: 22px; margin-left: -2px; background: var(--text); border-radius: 2px; box-shadow: 0 0 0 2px var(--surface); }
+  .scale { display: flex; justify-content: space-between; font-size: .78rem; color: var(--muted); }
+  .bar-row { display: grid; grid-template-columns: 7em 1fr 5em; align-items: center; gap: 8px; font-size: .84rem; padding: 3px 0; }
+  .track { position: relative; height: 14px; border-left: 0; background: linear-gradient(var(--muted), var(--muted)) center / 1px 100% no-repeat; }
+  .track i { position: absolute; top: 0; height: 100%; border-radius: 2px; }
+  .briefs { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+  .briefs b { display: block; }
+  .briefs small { color: var(--muted); display: block; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <a class="back" href="../">← 回台股推薦機器人</a>
+    <h1>台股盤前日報</h1>
+    <span class="stamp" id="asof">載入中…</span>
+    <p class="lead" id="lead"></p>
+  </header>
+  <p class="banner" id="banner" hidden></p>
+
+  <section class="kpis" id="kpis"></section>
+
+  <section class="card" id="sectors">
+    <div class="head">
+      <h2>族群強弱</h2>
+      <div class="seg" role="group" aria-label="分類方式">
+        <button type="button" data-kind="題材">題材</button><button type="button" data-kind="產業">產業</button>
+      </div>
+    </div>
+    <div class="sec-grid">
+      <div>
+        <div class="scroll"><table id="sector-table"></table></div>
+        <p class="note">點一列看成分股。題材是自訂標籤（data/tags_v2），取前 10 名；產業依細分類，只算 20 日均量 500 張以上、至少 5 檔的族群，取前 8 名。用 5 日漲幅中位數排名，避免被單一飆股拉高。</p>
+      </div>
+      <div>
+        <h3 id="member-title" style="margin-top:0">成分股</h3>
+        <div class="scroll"><table id="member-table" class="pin"></table></div>
+        <p class="note">點個股看下方 K 線。量比 = 當日量 ÷ 20 日均量。</p>
+      </div>
+    </div>
+    <div class="head" id="kline-head" style="margin-top:20px">
+      <h3 style="margin:0">K 線・<span id="stock-name">—</span></h3>
+      <select id="stock-pick" aria-label="選擇個股"></select>
+    </div>
+    <div class="legend" id="kline-legend"></div>
+    <div class="chart" id="kline"></div>
+    <p class="note">拖曳下方滑桿可以看更早的日期。<a id="four-color" href="../chart.html">看四色 K 線圖 →</a></p>
+  </section>
+
+  <section class="card">
+    <div class="head"><h2>今日觀察名單</h2><span class="stamp" data-stamp="report"></span></div>
+    <div class="scroll"><table id="watch-table" class="pin"></table></div>
+    <p class="note">點個股會跳到上面的 K 線。計分：帶量突破 20 日高 2 分、均線多頭排列 1 分、20 日相對強度前 10% 1 分、Qtrading「有機會噴」1 分、熱門題材 1 分；只看 20 日均量 1,000 張以上，排除處置股、當日跌逾 5% 或跌破月線者。這是觀察名單，不是買賣建議。</p>
+  </section>
+
+  <div class="two">
+    <section class="card">
+      <div class="head"><h2>潮汐策略（加權指數擇時）</h2><span class="stamp" data-stamp="tide"></span></div>
+      <p class="action" id="tide-action">—</p>
+      <p class="note pre" id="tide-position"></p>
+      <h3 id="tide-next">明日收盤情境</h3>
+      <div class="scroll"><table id="tide-table"></table></div>
+      <p class="note">13:25 看加權指數落在哪一格。<a href="../tide/">看進出場圖表 →</a></p>
+    </section>
+    <section class="card">
+      <div class="head"><h2>市場溫度</h2></div>
+      <div class="scroll"><table id="market-table"></table></div>
+      <div class="head" style="margin:18px 0 0"><h3 style="margin:0">CNN 恐懼貪婪指數</h3><span class="stamp" data-stamp="fear_greed"></span></div>
+      <div id="fear-greed"></div>
+      <p class="note">美股為美東時間收盤。</p>
+    </section>
+  </div>
+
+  <div class="two">
+    <section class="card">
+      <div class="head"><h2>三大法人買賣超（億元）</h2><span class="stamp" data-stamp="flows"></span></div>
+      <div id="flow-bars"></div>
+      <div class="head" style="margin:18px 0 4px"><h3 style="margin:0">外資近日買賣超（億元）</h3><span class="stamp" data-stamp="foreign_hist"></span></div>
+      <div id="foreign-bars"></div>
+    </section>
+    <section class="card">
+      <div class="head"><h2>處置股雷達</h2><span class="stamp" data-stamp="disposal"></span></div>
+      <div class="scroll"><table id="disposal-table" class="pin"></table></div>
+      <p class="note">僅含上市處置股。</p>
+    </section>
+  </div>
+
+  <section class="card">
+    <div class="head"><h2>盤前重點</h2><span class="stamp" data-stamp="briefs"></span></div>
+    <ul class="briefs" id="briefs"></ul>
+    <p class="note">摘要由 Claude 整理新聞而成，數字以上方資料為準。</p>
+  </section>
+
+  <section class="card">
+    <div class="head"><h2>族群輪動圖・<span id="rrg-kind"></span></h2><span class="stamp" data-stamp="report"></span></div>
+    <div class="legend" id="rrg-legend"></div>
+    <div id="rrg"></div>
+    <p class="note">橫軸：族群近 20 日報酬減加權指數 20 日報酬（百分點），右邊比大盤強。縱軸：這個差距最近 5 天擴大或縮小多少，上面代表在加速。泡泡大小是 20 日平均成交金額，尾線是近 10 個交易日的軌跡（手機上只畫選取的族群）；產業取成交金額前 15 大。跟著「族群強弱」的題材／產業切換，點泡泡可換成分股（限排名內的族群）。</p>
+  </section>
+
+  <p class="note">⚠️ 本頁僅供學習研究使用，不構成任何投資建議。</p>
+</div>
+
+<script>
+'use strict';
+const WEB_BRANCH = 'https://raw.githubusercontent.com/YanShuoPan/Qtrading/premarket-data/';
+const WEB_DATASETS = ['market', 'fear_greed', 'flows', 'foreign_hist', 'futures', 'briefs', 'disposal', 'meta'];
+const QUADS = { 領先: ['--up', '比大盤強且還在加速'], 轉弱: ['--warn', '比大盤強但在減速'],
+                落後: ['--down', '比大盤弱且還在變弱'], 改善: ['--info', '比大盤弱但開始轉強'] };
+const MAS = [[5, '--ma5'], [20, '--ma20'], [60, '--ma60']];
+
+const $ = (id) => document.getElementById(id);
+const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const fmt = (v, nd = 2) => v == null ? '—' : (+v).toLocaleString('en-US', { minimumFractionDigits: nd, maximumFractionDigits: nd });
+const signed = (v, nd = 2) => v == null ? '—' : (v > 0 ? '+' : '') + fmt(v, nd);
+const dir = (v) => v > 0 ? 'up' : v < 0 ? 'down' : '';
+const md = (date) => date.slice(5, 10).replace('-', '/');
+const last = (rows) => rows && rows[rows.length - 1];
+const el = (tag, cls, text) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+};
+
+const state = { kind: '題材', sector: null, stock: null };
+const data = {};      // report、tide 與各網路整理資料；讀不到的是 null
+const charts = {};
+const prices = {};    // 代號 → chart_data 的 Promise
+
+// ── 讀資料 ──────────────────────────────────────────────────────────
+async function getJSON(url) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 10000);
+  try {
+    const r = await fetch(url, { signal: ctl.signal, cache: 'no-cache' });
+    if (!r.ok) throw new Error(url + ' ' + r.status);
+    return await r.json();
+  } finally { clearTimeout(timer); }
+}
+const orNull = (p) => p.catch((e) => { console.warn(e); return null; });
+// 先讀 premarket-data 分支的最新版，連不到才用站上每天下午的備份
+const getWeb = (id) => orNull(getJSON(WEB_BRANCH + id + '.json').catch(() => getJSON('web/' + id + '.json')));
+
+async function load() {
+  const [report, tide, ...web] = await Promise.all([
+    orNull(getJSON('report.json')), orNull(getJSON('../tide/status.json')), ...WEB_DATASETS.map(getWeb)]);
+  Object.assign(data, { report, tide });
+  WEB_DATASETS.forEach((id, i) => { data[id] = web[i]; });
+}
+
+// ── 資料日期 ────────────────────────────────────────────────────────
+const daysAgo = (date) => Math.floor((Date.now() - new Date(date + 'T00:00:00+08:00')) / 864e5);
+// 台股資料：比最新交易日落後 2 個交易日以上算舊（當晚更新前落後 1 天是正常的）。其他：超過 4 天算舊
+function isOld(date, tw) {
+  const days = tw && data.report ? data.report.trade_dates : null;
+  return days ? days.filter((d) => d > date).length >= 2 : daysAgo(date) > 4;
+}
+function stampOf(id) {
+  if (id === 'report') return [data.report?.data_date, false];
+  if (id === 'tide') return [data.tide?.date, true];
+  if (id === 'fear_greed') return [data.fear_greed?.[0]?.date, false];
+  if (id === 'briefs' || id === 'disposal') return [data[id] && data.meta?.[id]?.slice(0, 10), true];
+  return [last(data[id])?.date, true];
+}
+function fillStamps() {
+  for (const box of document.querySelectorAll('[data-stamp]')) {
+    const [date, tw] = stampOf(box.dataset.stamp);
+    const old = date && isOld(date, tw);
+    box.textContent = date ? '資料 ' + md(date) + (old ? '・較舊' : '') : '';
+    box.classList.toggle('old', Boolean(old));
+  }
+}
+
+// ── 選取狀態 ────────────────────────────────────────────────────────
+const kindSectors = () => data.report ? data.report.sectors.filter((s) => s.kind === state.kind) : [];
+const curSector = () => (kindSectors().find((s) => s.sector === state.sector) || kindSectors()[0])?.sector;
+const curMembers = () => data.report ? data.report.members.filter((m) => m.kind === state.kind && m.sector === curSector()) : [];
+const curStock = () => state.stock || curMembers()[0]?.code || data.report?.watch[0]?.code;
+const stockName = (code) => [...data.report.members, ...data.report.watch].find((r) => r.code === code)?.name || '';
+const pickSector = (sector) => { state.sector = sector; state.stock = null; renderSelection(); };
+const pickStock = (code, scroll) => {
+  state.stock = code;
+  renderSelection();
+  if (scroll) $('kline-head').scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+
+// ── 表格 ────────────────────────────────────────────────────────────
+// cols：[標題, (row) => 文字或節點, {num, sign: (row) => 正負值, wrap, cls}]
+function table(id, rows, cols, { onPick, isSel, empty = '沒有符合條件的資料' } = {}) {
+  const t = $(id), focused = t.contains(document.activeElement) ? document.activeElement.dataset.i : null;
+  t.replaceChildren();
+  if (!rows || !rows.length) {
+    t.insertRow().append(el('td', 'tags', rows ? empty : '這部分資料暫時讀不到'));
+    return;
+  }
+  const head = t.createTHead().insertRow();
+  for (const [title, , o = {}] of cols) head.append(el('th', o.num ? 'num' : '', title));
+  const body = t.createTBody();
+  rows.forEach((r, i) => {
+    const tr = body.insertRow();
+    for (const [, get, o = {}] of cols) {
+      const td = el('td', [o.num && 'num', o.wrap && 'wrap', o.cls, o.sign && dir(o.sign(r))].filter(Boolean).join(' '));
+      td.append(get(r) ?? '—');
+      tr.append(td);
+    }
+    if (!onPick) return;
+    tr.classList.add('pick');
+    tr.classList.toggle('sel', isSel(r));
+    tr.tabIndex = 0;
+    tr.dataset.i = i;
+    tr.onclick = () => onPick(r);
+    tr.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPick(r); } };
+    if (focused === String(i)) tr.focus();
+  });
+}
+const pctCol = (title, key) => [title, (r) => signed(r[key]), { num: 1, sign: (r) => r[key] }];
+
+// ── 各區塊 ──────────────────────────────────────────────────────────
+function renderHeader() {
+  const { report } = data;
+  if (!report) {
+    $('asof').textContent = '';
+    $('banner').hidden = false;
+    $('banner').textContent = '日報資料暫時讀不到，請稍後重新整理。';
+    return;
+  }
+  $('asof').textContent = `台股資料 ${report.data_date} 收盤`;
+  const foreign = data.flows?.find((r) => r.investor === '外資及陸資');
+  const oi = last(data.futures), fg = data.fear_greed?.[0], pct = report.taiex.pct;
+  const lead = [`台股${pct > 0 ? '上漲' : pct < 0 ? '下跌' : '平盤'}`];
+  if (foreign && !isOld(foreign.date, true)) lead.push(`外資${foreign.net_100m >= 0 ? '買超' : '賣超'}`);
+  if (oi && !isOld(oi.date, true)) lead.push(`台指期外資部位${oi.net_oi < 0 ? '偏空' : '偏多'}`);
+  if (report.sectors[0]) lead.push(`最強題材是${report.sectors[0].sector}`);
+  if (fg && !isOld(fg.date, false)) lead.push(`美股情緒指數落在「${fg.rating}」`);
+  $('lead').textContent = lead.join('，') + '。';
+  const age = daysAgo(report.data_date);
+  if (age > 4) {
+    $('banner').hidden = false;
+    $('banner').textContent = `台股資料停在 ${age} 天前（${md(report.data_date)}），可能是連假，也可能是自動更新沒跑。`;
+  }
+}
+
+function renderKpis() {
+  const t = data.report?.taiex, foreign = data.flows?.find((r) => r.investor === '外資及陸資');
+  const oi = last(data.futures), fg = data.fear_greed?.[0];
+  const cards = [
+    ['加權指數', t && fmt(t.close), t && `${signed(t.change)}（${signed(t.pct)}%）`, dir(t?.pct), t?.date, true],
+    ['外資買賣超（億元）', foreign && signed(foreign.net_100m), '上市，當日', '', foreign?.date, true],
+    ['外資台指期未平倉（口）', oi && signed(oi.net_oi, 0), '負值為淨空單', '', oi?.date, true],
+    ['CNN 恐懼貪婪', fg && fmt(fg.score, 1), fg && `${fg.rating}・一週前 ${fmt(fg.prev_week, 1)}`, '', fg?.date, false],
+  ];
+  $('kpis').replaceChildren(...cards.map(([label, value, sub, cls, date, tw]) => {
+    const card = el('div', 'card'), old = date && isOld(date, tw);
+    card.append(el('div', 'k-label', label), el('div', 'k-val', value ?? '—'), el('div', 'k-sub ' + cls, value ? sub : '暫時讀不到'));
+    if (date) card.append(el('div', 'k-sub' + (old ? ' old' : ''), md(date) + (old ? '・較舊' : '')));
+    return card;
+  }));
+}
+
+function renderTables() {
+  const { report, tide } = data;
+  const inDisposal = new Set((data.disposal || []).map((r) => r.code));
+  table('watch-table', report?.watch, [
+    ['名稱', (r) => `${r.code} ${r.name}`], ['分數', (r) => r.score, { num: 1 }],
+    ['收盤', (r) => fmt(r.close), { num: 1 }], pctCol('當日 %', 'pct'), pctCol('20 日超額 %', 'rs20'),
+    ['族群', (r) => r.industry],
+    ['入選原因', (r) => (inDisposal.has(r.code) ? '⚠️ 處置中、' : '') + r.reason, { wrap: 1 }],
+  ], { onPick: (r) => pickStock(r.code, true), isSel: (r) => r.code === curStock() });
+
+  if (tide) {
+    $('tide-action').textContent = tide.today_action;
+    $('tide-position').textContent = tide.position;
+    $('tide-next').textContent = `下一個交易日（${md(tide.next_date)}，遇假日順延）收盤情境`;
+  }
+  table('tide-table', tide && tide.scenarios, [
+    ['加權指數收盤', (r) => r.range, { wrap: 1 }], ['動作', (r) => r.action, { wrap: 1 }]]);
+
+  const market = [...(report ? [{ item: '加權指數', ...report.taiex, tw: true }] : []),
+                  ...(data.market || []).filter((r) => r.area === '美股')];
+  table('market-table', market.length ? market : null, [
+    ['指數', (r) => r.item], ['收盤', (r) => fmt(r.close), { num: 1 }], pctCol('漲跌', 'change'), pctCol('%', 'pct'),
+    ['日期', (r) => el('span', isOld(r.date, r.tw) ? 'old' : '', md(r.date))]]);
+
+  table('disposal-table', data.disposal, [
+    ['股票', (r) => `${r.code} ${r.name}`], ['處置期間', (r) => r.period], ['次數', (r) => r.round], ['撮合', (r) => r.interval],
+  ], { empty: '目前沒有上市處置股' });
+}
+
+function renderFearGreed() {
+  const r = data.fear_greed?.[0], box = $('fear-greed');
+  if (!r) { box.replaceChildren(el('p', 'note', '這部分資料暫時讀不到')); return; }
+  const gauge = el('div', 'gauge'), needle = el('i'), scale = el('div', 'scale');
+  needle.style.left = Math.max(0, Math.min(100, r.score)) + '%';
+  gauge.setAttribute('role', 'img');
+  gauge.setAttribute('aria-label', `恐懼貪婪指數 ${r.score}，${r.rating}`);
+  gauge.append(needle);
+  scale.append(...['0 極度恐懼', '50 中性', '100 極度貪婪'].map((t) => el('span', '', t)));
+  box.replaceChildren(gauge, scale, el('p', 'note', `目前 ${fmt(r.score, 1)}（${r.rating}），前一日 ${fmt(r.prev_close, 1)}，一週前 ${fmt(r.prev_week, 1)}。`));
+}
+
+function bars(id, rows, label) {
+  if (!rows) { $(id).replaceChildren(el('p', 'note', '這部分資料暫時讀不到')); return; }
+  const max = Math.max(...rows.map((r) => Math.abs(r.net_100m))) || 1;
+  $(id).replaceChildren(...rows.map((r) => {
+    const v = r.net_100m, w = Math.abs(v) / max * 50, line = el('div', 'bar-row'), track = el('div', 'track'), bar = el('i');
+    bar.style.cssText = `left:${v < 0 ? 50 - w : 50}%;width:${w}%;background:var(${v < 0 ? '--down' : '--up'})`;
+    track.append(bar);
+    line.append(el('span', '', label(r)), track, el('span', 'num ' + dir(v), signed(v)));
+    return line;
+  }));
+}
+
+function renderBriefs() {
+  if (!data.briefs) { $('briefs').replaceChildren(el('li', 'tags', '這部分資料暫時讀不到')); return; }
+  $('briefs').replaceChildren(...[...data.briefs].sort((a, b) => a.order - b.order).map((r) => {
+    const li = el('li');
+    li.append(el('b', '', r.section), el('span', '', r.text), el('small', '', '來源：' + r.source));
+    return li;
+  }));
+}
+
+// ── 跟著選取變動的部分 ──────────────────────────────────────────────
+function renderSelection() {
+  if (!data.report) return;
+  const sector = curSector(), stock = curStock(), members = curMembers();
+  for (const b of document.querySelectorAll('[data-kind]')) b.setAttribute('aria-pressed', String(b.dataset.kind === state.kind));
+
+  table('sector-table', kindSectors(), [
+    ['#', (r) => r.rank], ['族群', (r) => r.sector, { wrap: 1 }], pctCol('5 日 %', 'ret5'),
+    ['站上月線', (r) => {
+      const s = el('span'), b = el('span', 'breadth'), i = el('i');
+      i.style.width = r.above20_ratio + '%';
+      b.append(i);
+      s.append(b, r.above20_ratio + '%');
+      return s;
+    }],
+    ['檔數', (r) => r.n, { num: 1 }], ['輪動', (r) => r.quad || '—'],
+  ], { onPick: (r) => pickSector(r.sector), isSel: (r) => r.sector === sector });
+
+  $('member-title').textContent = `${sector || ''}・成分股`;
+  table('member-table', members, [
+    ['名稱', (r) => `${r.code} ${r.name}`], ['收盤', (r) => fmt(r.close), { num: 1 }], pctCol('當日 %', 'pct'), pctCol('5 日 %', 'ret5'),
+    ['量比', (r) => fmt(r.vol_ratio), { num: 1 }], ['趨勢', (r) => r.trend],
+    ...(state.kind === '題材' ? [['位置', (r) => r.segment || '—']] : []),
+    ['標記', (r) => r.tags, { wrap: 1, cls: 'tags' }],
+  ], { onPick: (r) => pickStock(r.code, true), isSel: (r) => r.code === stock });
+
+  const group = (label, rows) => {
+    const g = el('optgroup');
+    g.label = label;
+    g.append(...rows.map((r) => new Option(`${r.code} ${r.name}`, r.code)));
+    return g;
+  };
+  const watch = data.report.watch.filter((w) => !members.some((m) => m.code === w.code));
+  $('stock-pick').replaceChildren(group(sector || '族群', members), group('觀察名單', watch));
+  $('stock-pick').value = stock;
+  $('stock-name').textContent = `${stock} ${stockName(stock)}`;
+  $('four-color').href = '../chart.html?code=' + encodeURIComponent(stock);
+  renderTables();
+  renderKline(stock);
+  renderRrg();
+}
+
+// ── 圖表 ────────────────────────────────────────────────────────────
+function chartFor(id) {
+  if (charts[id]) return charts[id];
+  $(id).replaceChildren();
+  return (charts[id] = echarts.init($(id)));
+}
+function chartMessage(id, text) {
+  charts[id]?.dispose();
+  delete charts[id];
+  $(id).replaceChildren(el('div', 'empty', text));
+}
+const axisStyle = () => ({
+  axisLabel: { color: css('--muted'), hideOverlap: true }, axisLine: { lineStyle: { color: css('--border') } },
+  axisTick: { show: false }, splitLine: { lineStyle: { color: css('--border'), opacity: .6 } } });
+const tooltipStyle = () => ({ confine: true, backgroundColor: css('--surface'), borderColor: css('--border'),
+                              textStyle: { color: css('--text'), fontSize: 12 } });
+
+async function renderKline(code) {
+  if (typeof echarts === 'undefined') { chartMessage('kline', '圖表元件載入失敗，請重新整理'); return; }
+  prices[code] ??= getJSON(`../chart_data/${encodeURIComponent(code)}.json`);
+  let json;
+  try { json = await prices[code]; } catch { delete prices[code]; json = null; }
+  if (code !== curStock()) return;  // 等資料時使用者已經換了一檔
+  // days：[日期, 開, 高, 低, 收, 量(張), …]
+  const days = json ? json.days.filter((d) => !d.slice(0, 6).includes(null)) : [];
+  if (!days.length) { chartMessage('kline', '這檔沒有 K 線資料'); return; }
+
+  const up = css('--up'), down = css('--down'), axis = axisStyle();
+  const ma = (n) => days.map((_, i) => i + 1 < n ? null : +(days.slice(i + 1 - n, i + 1).reduce((s, d) => s + d[4], 0) / n).toFixed(2));
+  const start = Math.max(0, 100 - ($('kline').clientWidth < 520 ? 40 : 70) / days.length * 100);
+  chartFor('kline').setOption({
+    animation: false,
+    grid: { left: 8, right: 12, top: 12, bottom: 48, containLabel: true },
+    tooltip: { ...tooltipStyle(), trigger: 'axis', formatter: (ps) => {
+      const i = ps[0].dataIndex, d = days[i];
+      return `${d[0]}<br>開 ${d[1]}　高 ${d[2]}<br>低 ${d[3]}　收 ${d[4]}<br>量 ${d[5].toLocaleString()} 張`;
+    } },
+    xAxis: { type: 'category', data: days.map((d) => d[0]), ...axis, splitLine: { show: false },
+             axisLabel: { ...axis.axisLabel, formatter: md } },
+    yAxis: { scale: true, ...axis },
+    // preventDefaultMouseMove: false → 手指在圖上仍能上下捲動頁面
+    dataZoom: [{ type: 'inside', start, end: 100, zoomOnMouseWheel: 'ctrl', preventDefaultMouseMove: false },
+               { type: 'slider', start, end: 100, height: 24, bottom: 8, showDetail: false, brushSelect: false }],
+    series: [
+      { type: 'candlestick', data: days.map((d) => [d[1], d[4], d[3], d[2]]),  // ECharts 順序：開、收、低、高
+        itemStyle: { color: up, borderColor: up, color0: down, borderColor0: down } },
+      ...MAS.map(([n, c]) => ({ name: 'MA' + n, type: 'line', data: ma(n), showSymbol: false, silent: true,
+                                lineStyle: { width: 1.5, color: css(c) } })),
+    ],
+  }, true);
+}
+
+function renderRrg() {
+  $('rrg-kind').textContent = state.kind;
+  if (typeof echarts === 'undefined') { chartMessage('rrg', '圖表元件載入失敗，請重新整理'); return; }
+  const groups = data.report.rrg.filter((g) => g.kind === state.kind);
+  if (!groups.length) { chartMessage('rrg', '今天沒有輪動資料'); return; }
+  const listed = new Set(kindSectors().map((s) => s.sector)), sel = curSector();
+  const narrow = $('rrg').clientWidth < 520;
+  // 手機上全部尾線疊在一起看不清楚，只畫選取的族群
+  const tails = narrow ? groups.filter((g) => g.sector === sel) : groups;
+  const pts = [...tails.flatMap((g) => g.trail), ...groups.map((g) => last(g.trail))];
+  const bound = (k) => Math.ceil(Math.max(...pts.map((p) => Math.abs(p[k]))) * 1.15) || 1;
+  const mx = bound('x'), my = bound('y'), maxAmt = Math.max(...groups.map((g) => last(g.trail).amt)) || 1;
+  const color = (g) => css(QUADS[g.quad][0]);
+  const opacity = (g) => listed.has(sel) && groups.some((x) => x.sector === sel) && g.sector !== sel ? .6 : 1;
+  const axis = axisStyle();
+  const corner = (name, x, y, position) => [{ name, coord: [0, 0], itemStyle: { color: css(QUADS[name][0]), opacity: .05 },
+    label: { position, color: css(QUADS[name][0]), fontWeight: 600, distance: 8 } }, { coord: [x, y] }];
+  const scatterData = groups.map((g) => {
+    const p = last(g.trail);
+    return { g, value: [p.x, p.y], symbolSize: 8 + Math.sqrt(p.amt / maxAmt) * (narrow ? 24 : 36),
+             itemStyle: { color: color(g), opacity: .8 * opacity(g), borderColor: css(g.sector === sel ? '--text' : '--surface'), borderWidth: g.sector === sel ? 2 : 1 },
+             label: { opacity: 1, position: p.x > mx * .5 ? 'left' : 'right',
+                      ...(g.sector === sel ? { fontWeight: 600, backgroundColor: css('--surface'), padding: [2, 4], borderRadius: 4 } : {}) } };
+  }).sort((a, b) => (a.g.sector === sel) - (b.g.sector === sel) || b.symbolSize - a.symbolSize);  // 選取的畫在最上層
+  const chart = chartFor('rrg');
+  chart.setOption({
+    animation: false,
+    grid: { left: 8, right: 14, top: 30, bottom: 26, containLabel: true },
+    tooltip: { ...tooltipStyle(), formatter: ({ data: d }) => {
+      const p = last(d.g.trail);
+      return `${echarts.format.encodeHTML(d.g.sector)}（${d.g.quad}）<br>強弱 ${signed(p.x)}・變化 ${signed(p.y)}<br>成交 ${fmt(p.amt, 0)} 億・${d.g.n} 檔`;
+    } },
+    xAxis: { type: 'value', min: -mx, max: mx, ...axis, axisLine: { onZero: false, lineStyle: { color: css('--border') } },
+             name: '相對大盤強弱（百分點）→', nameLocation: 'end', nameGap: 0,
+             nameTextStyle: { color: css('--muted'), align: 'right', verticalAlign: 'top', padding: [24, 0, 0, 0] } },
+    yAxis: { type: 'value', min: -my, max: my, ...axis, axisLine: { onZero: false, show: false },
+             name: '↑ 強弱變化', nameTextStyle: { color: css('--muted'), align: 'left' } },
+    series: [
+      ...tails.map((g) => ({ type: 'line', silent: true, smooth: true, symbol: 'circle', symbolSize: 3, z: 2,
+        data: g.trail.map((p) => [p.x, p.y]), itemStyle: { color: color(g), opacity: .5 * opacity(g) },
+        lineStyle: { color: color(g), width: g.sector === sel ? 2.5 : 1.2, opacity: .55 * opacity(g) } })),
+      { type: 'scatter', z: 3,
+        data: scatterData,
+        label: { show: true, color: css('--text'), fontSize: 11, formatter: ({ data: d }) => d.g.sector },
+        labelLayout: ({ dataIndex }) => ({ hideOverlap: scatterData[dataIndex].g.sector !== sel }),
+        markLine: { silent: true, symbol: 'none', label: { show: false }, lineStyle: { color: css('--muted'), type: 'solid', width: 1, opacity: .7 },
+                    data: [{ xAxis: 0 }, { yAxis: 0 }] },
+        markArea: { silent: true, data: [corner('領先', mx, my, 'insideTopRight'), corner('轉弱', mx, -my, 'insideBottomRight'),
+                                         corner('落後', -mx, -my, 'insideBottomLeft'), corner('改善', -mx, my, 'insideTopLeft')] } },
+    ],
+  }, true);
+  chart.off('click');
+  chart.on('click', ({ data: d }) => { if (d?.g && listed.has(d.g.sector)) pickSector(d.g.sector); });
+}
+
+function renderLegends() {
+  const item = (color, text) => {
+    const s = el('span'), i = el('i');
+    i.style.background = `var(${color})`;
+    s.append(i, text);
+    return s;
+  };
+  $('kline-legend').replaceChildren(item('--up', '漲'), item('--down', '跌'), ...MAS.map(([n, c]) => item(c, 'MA' + n)));
+  $('rrg-legend').replaceChildren(...Object.entries(QUADS).map(([name, [c, text]]) => item(c, `${name}：${text}`)));
+}
+
+function renderAll() {
+  renderLegends();
+  renderHeader();
+  renderKpis();
+  fillStamps();
+  renderFearGreed();
+  bars('flow-bars', data.flows, (r) => r.investor);
+  bars('foreign-bars', data.foreign_hist, (r) => md(r.date));
+  renderBriefs();
+  if (data.report) renderSelection();
+  else {
+    renderTables();
+    for (const id of ['sector-table', 'member-table']) table(id, null, []);
+    for (const id of ['kline', 'rrg']) chartMessage(id, '暫時讀不到');
+  }
+}
+
+for (const b of document.querySelectorAll('[data-kind]')) {
+  b.onclick = () => { Object.assign(state, { kind: b.dataset.kind, sector: null, stock: null }); renderSelection(); };
+}
+$('stock-pick').onchange = (e) => pickStock(e.target.value);
+window.addEventListener('resize', () => Object.values(charts).forEach((c) => c.resize()));
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (data.report) renderSelection(); });
+// echarts 用 defer 載入，等 DOMContentLoaded 才一定可用
+window.addEventListener('DOMContentLoaded', () => load().then(renderAll));
+</script>
+</body>
+</html>
