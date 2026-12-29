@@ -96,6 +96,18 @@ def generate_index_html(output_dir='.'):
             opacity: 0.95;
         }}
 
+        .report-link {{
+            display: inline-block;
+            margin-top: 22px;
+            padding: 11px 24px;
+            border: 1px solid rgba(255,255,255,0.7);
+            border-radius: 25px;
+            background: rgba(255,255,255,0.18);
+            color: white;
+            font-weight: bold;
+            text-decoration: none;
+        }}
+
         .content {{
             padding: 40px 30px;
         }}
@@ -169,6 +181,7 @@ def generate_index_html(output_dir='.'):
         <div class="header">
             <h1>📊 台股推薦機器人</h1>
             <p>每日自動篩選台股推薦</p>
+            <a class="report-link" href="premarket/">📰 台股盤前日報 →</a>
         </div>
 
         <div class="content">
